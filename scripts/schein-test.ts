@@ -39,6 +39,21 @@ import crypto from 'node:crypto';
 import sharp from 'sharp';
 import { POST } from '../app/api/scan-doc/route';
 
+/*
+ * Schluessel aus .env.local -- dieselbe Datei, die Next.js im Betrieb
+ * liest. tsx laedt sie nicht von selbst.
+ *
+ * Ohne das brach der Lauf mit "ANTHROPIC_API_KEY fehlt" ab, obwohl der
+ * Schluessel hinterlegt war; er stand nur in der Datei statt in der
+ * Umgebung. Nach zwei Wochen Pause war genau das der erste Stolperstein.
+ */
+try {
+  for (const zeile of fs.readFileSync('.env.local', 'utf8').split(/\r?\n/)) {
+    const m = zeile.match(/^([A-Z0-9_]+)=(.*)$/);
+    if (m && !process.env[m[1]]) process.env[m[1]] = m[2].replace(/^"|"$/g, '');
+  }
+} catch { /* ohne Datei zaehlt nur, was schon in der Umgebung steht */ }
+
 const [ordner, wahrheitDatei] = process.argv.slice(2);
 if (!ordner) {
   console.error('Aufruf: schein-test.ts <ordner> [wahrheit.csv]');
