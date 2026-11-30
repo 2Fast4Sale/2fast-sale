@@ -116,3 +116,108 @@ ist das der Unterschied zwischen „Software hat etwas erfunden" und
 
 Der AV-Vertrag ist dabei der einzige Punkt, der dich einen Kunden
 kosten kann, bevor du ihn hast. Die anderen drei kosten nur Geld.
+
+---
+
+## 6. Darfst du mit fremden KI-Diensten Geld verdienen? (30.11.2026)
+
+Die Frage war: Ist es erlaubt, Google und Anthropic zu benutzen und mit
+den Ergebnissen Geld zu verdienen, ohne denen etwas zu sagen?
+
+Kurz: **Ja, verkaufen darfst du.** Mitteilen musst du es niemandem.
+Aber an drei Stellen hängt etwas dran.
+
+### Was geprüft ist
+
+Gelesen am 30.11.2026: Gemini API Additional Terms (Stand 23.03.2026),
+Anthropic Commercial Terms (Stand 17.06.2025).
+
+| Frage | Google Gemini | Anthropic |
+|---|---|---|
+| Kommerzielle Nutzung erlaubt | ja, ausdrücklich „for professional or business purposes" | ja, ausdrücklich auch „to power products … you make available to your own customers" |
+| Wem gehört die Ausgabe | „Google won't claim ownership over that content" | Anthropic tritt seine Rechte an den Kunden ab |
+| Anzeige-/Zustimmungspflicht | keine gefunden | keine gefunden |
+| Mindestalter | 18 | 18 |
+
+Du bist seit dem 5.10.2026 18. Beide Dienste sind damit offen.
+
+Verboten ist bei beiden dasselbe: ein Konkurrenzmodell damit bauen,
+das Modell zurückentwickeln, **den Dienst selbst weiterverkaufen**. Du
+verkaufst kein Gemini, du verkaufst fertige Inserate — das ist die
+erlaubte Seite. Wichtig für die Formulierung auf der Website: nicht
+„Zugang zu Gemini", sondern „aufbereitete Fahrzeugfotos".
+
+### Punkt 1 — der kostenlose Tarif ist für dich verboten
+
+In den Gemini-Bedingungen steht für den Europäischen Wirtschaftsraum:
+„You may use only Paid Services when making API Clients available to
+users in the European Economic Area."
+
+2Fast4Sale ist ein API-Client, der deutschen Händlern angeboten wird.
+Der kostenlose Tarif ist damit keine Option — auch nicht „nur zum
+Testen mit echten Kundenfotos".
+
+Dazu kommt der zweite Grund: Im kostenlosen Tarif nutzt Google Ein- und
+Ausgaben zur Produktverbesserung, menschliche Prüfer können mitlesen,
+und es steht ausdrücklich dort: „Do not submit sensitive, confidential,
+or personal information to the Unpaid Services." Ein Fahrzeugschein mit
+Halterdaten und ein Foto mit Kennzeichen sind genau das.
+
+**Zu tun:** In der Google-Cloud-Konsole nachsehen, ob das Projekt ein
+aktives Abrechnungskonto hat. Nur dann ist es ein „Paid Service".
+Dasselbe für den Anthropic-Schlüssel: Guthaben aufgeladen heißt
+Commercial Terms, nicht Consumer Terms.
+
+### Punkt 2 — die Kennzeichnung gilt seit dem 2.8.2026
+
+Artikel 50 der KI-Verordnung (VO (EU) 2024/1689) gilt seit dem
+2. August 2026. Für synthetische Bilder trifft die maschinenlesbare
+Markierung zuerst den Anbieter des Modells, also Google. Was davon auf
+dich als Betreiber durchschlägt, ist in den Ratgeberquellen uneinheitlich
+dargestellt — das ist eine echte Frage für den Anwalt, keine, die ich
+beantworten kann.
+
+**Frage für den Anwalt, wörtlich:** „Ich stelle für Händler Fahrzeugfotos
+her, bei denen ein KI-Modell das Fahrzeug freistellt und in einen
+gerenderten Showroom setzt. Muss das Inserat gekennzeichnet werden,
+und wen trifft die Pflicht — mich oder den Händler?"
+
+### Punkt 3 — und das ist der, der wirklich weh tut
+
+Das Wettbewerbsrecht interessiert sich nicht dafür, ob du Google
+Bescheid gesagt hast. Es interessiert sich dafür, was auf dem Bild zu
+sehen ist.
+
+Bildliche Darstellungen werden nach § 5 Abs. 4 UWG wie Textangaben
+behandelt. Ein Foto, das einen Mangel verschwinden lässt, ist eine
+irreführende Angabe — **und eine KI-Kennzeichnung heilt das nicht.**
+Der Vergleich aus dem Immobilienbereich, wo es dazu mehr Material gibt:
+Helligkeit und Weißabgleich sind Standardretusche, ein wegretuschierter
+Riss ist Irreführung.
+
+Übertragen: Hintergrund tauschen ist die unkritische Seite. Ein
+verschwundener Kratzer ist die kritische.
+
+Genau deshalb steht in `lib/studio/maengelPruefen.ts` eine zweite
+Abfrage, die Original und Ergebnis vergleicht und auflistet, was fehlt.
+Am 30.11.2026 hat sie zum ersten Mal angeschlagen: „Aufkleber
+Frontscheibe rechts; Verschmutzung Reifen vorne links" waren im
+Studiobild nicht mehr da.
+
+**Was daraus folgt und noch nicht gebaut ist:** Diese Liste muss dem
+Händler in Schritt 2 angezeigt werden, bevor er das Bild übernimmt.
+Dann entscheidet er — und er ist es auch, der haftet. Solange die Liste
+nur im Log steht, nützt sie im Streitfall niemandem.
+
+### Was du NICHT tun musst
+
+Google oder Anthropic um Erlaubnis fragen, dich als gewerblicher Nutzer
+melden, Umsatz melden, eine Lizenz kaufen, die Anbieter im Impressum
+oder gegenüber dem Händler nennen. Nichts davon steht in den
+Bedingungen.
+
+### Vorbehalt
+
+Ich bin kein Anwalt, und die Bedingungen ändern sich. Die drei Punkte
+oben gehören in dieselbe Anwaltsstunde wie der AV-Vertrag — sie kosten
+dort keine Extrazeit, weil es dieselbe Akte ist.
