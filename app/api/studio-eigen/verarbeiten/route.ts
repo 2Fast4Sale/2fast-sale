@@ -428,13 +428,31 @@ export async function POST(req: NextRequest) {
            */
           let maengelWeg: string[] = [];
           let maengelGesehen: string[] = [];
+          let maengelNeu: string[] = [];
           try {
             const bericht = await maengelVergleichen(quelle, fertig);
             if (bericht) {
               maengelWeg = bericht.verschwunden;
               maengelGesehen = bericht.gefunden;
+              /*
+               * Die Gegenrichtung, seit dem 30.11.2026: Gemini erfindet
+               * Dreck. Am Q7 kamen "Schlammspritzer Tuer vorne links",
+               * "Schmutzflecken Motorhaube" und "Schmutz Frontstossstange"
+               * dazu, die auf dem Foto nicht sind.
+               *
+               * Das ist die mildere Richtung -- es macht das Auto
+               * schlechter statt besser, der Kaeufer wird also nicht
+               * getaeuscht. Falsch ist es trotzdem: Der Haendler bekommt
+               * Fragen zu einem Schaden, den es nicht gibt, und ein
+               * Inserat, das sein sauberes Auto dreckig zeigt, kostet ihn
+               * Geld.
+               */
+              maengelNeu = bericht.hinzugekommen;
               if (maengelWeg.length > 0) {
                 console.warn('[verarbeiten] Gemini hat entfernt:', maengelWeg.join('; '));
+              }
+              if (maengelNeu.length > 0) {
+                console.warn('[verarbeiten] Gemini hat hinzugefuegt:', maengelNeu.join('; '));
               }
             }
           } catch (err) {
@@ -448,6 +466,7 @@ export async function POST(req: NextRequest) {
           return NextResponse.json({
             maengelWeg,
             maengelGesehen,
+            maengelNeu,
             result: `data:image/jpeg;base64,${fertig.toString('base64')}`,
             kennzeichenErsetzt: true,
             kennzeichenQuelle: schildQuelle,

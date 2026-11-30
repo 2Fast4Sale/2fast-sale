@@ -166,6 +166,15 @@ interface Photo {
   /** Was die Prüfung im Originalfoto überhaupt gefunden hat — für die Quittung. */
   maengelGesehen?: string[];
   /**
+   * Umgekehrt: Was das Studiobild zeigt und das Original nicht.
+   *
+   * Gemini erfindet Dreck. Am 30.11.2026 kamen Schlammspritzer an der
+   * Tür und Schmutzflecken auf der Motorhaube dazu, die auf dem Foto
+   * nicht sind. Das täuscht keinen Käufer — es macht das Auto
+   * schlechter, nicht besser —, kostet den Händler aber Geld.
+   */
+  maengelNeu?: string[];
+  /**
    * Wann der Händler den Hinweis quittiert hat, als ISO-Zeit aus der
    * Datenbank.
    *
@@ -861,6 +870,7 @@ function Step2Inner() {
         ? { ...x, processed: result, processing: false, wegText: weg,
             maengelWeg: Array.isArray(data.maengelWeg) ? data.maengelWeg as string[] : [],
             maengelGesehen: Array.isArray(data.maengelGesehen) ? data.maengelGesehen as string[] : [],
+            maengelNeu: Array.isArray(data.maengelNeu) ? data.maengelNeu as string[] : [],
             maengelBestaetigtAm: undefined }
         : x));
     } catch (err) {
@@ -959,7 +969,7 @@ function Step2Inner() {
          warnte sie vor etwas, das im neuen Bild vielleicht wieder da
          ist — oder sie verschwiege etwas Neues. */
       ? { ...x, processed: null, wegText: undefined, maengelWeg: undefined,
-          maengelGesehen: undefined, maengelBestaetigtAm: undefined, error: false, fehlerText: undefined }
+          maengelGesehen: undefined, maengelNeu: undefined, maengelBestaetigtAm: undefined, error: false, fehlerText: undefined }
       : x));
     /* Mit dem alten Zustand rechnen: processOne nimmt die Datei, nicht das Ergebnis. */
     await processOne({ ...foto, processed: null });
@@ -1705,6 +1715,30 @@ function Step2Inner() {
                     Bild übernimmt. Blockiert wird nichts; er kennt sein
                     Auto, wir nicht.
                   */}
+                  {/*
+                    Die andere Richtung: Gemini hat etwas dazugemalt, das
+                    am Auto nicht dran ist. Orange statt rot, weil es den
+                    Käufer nicht täuscht — es macht das Auto schlechter.
+                    Der Händler soll es trotzdem sehen: Ein Inserat, das
+                    sein sauberes Auto verdreckt zeigt, kostet ihn Geld,
+                    und er bekommt Fragen zu einem Schaden, den es nicht
+                    gibt. Hier wird nichts quittiert — er lässt das Foto
+                    einfach noch einmal rechnen.
+                  */}
+                  {p.maengelNeu && p.maengelNeu.length > 0 && !p.processing && (
+                    <div
+                      title={'Im Studiobild dazugekommen, am Auto nicht vorhanden: ' + p.maengelNeu.join('; ')
+                        + '\nWenn das stört: Foto noch einmal rechnen lassen.'}
+                      style={{ position: 'absolute', bottom: '34px', right: '7px', maxWidth: '88%',
+                        background: '#f59e0b', color: '#000', fontSize: '10px', fontWeight: '700',
+                        padding: '3px 7px', borderRadius: '6px', lineHeight: 1.3,
+                        display: 'flex', alignItems: 'center', gap: '4px' }}
+                    >
+                      <AlertCircle size={10} />
+                      {p.maengelNeu.length === 1 ? 'Dazugemalt: ' + p.maengelNeu[0] : p.maengelNeu.length + ' Dinge dazugemalt'}
+                    </div>
+                  )}
+
                   {p.maengelWeg && p.maengelWeg.length > 0 && !p.processing && (
                     <div
                       style={{ position: 'absolute', top: '7px', right: '7px', maxWidth: '88%',

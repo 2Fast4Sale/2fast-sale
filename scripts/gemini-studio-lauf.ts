@@ -147,6 +147,7 @@ async function main() {
     console.log('Maengelpruefung (' + bericht.modell + '):');
     console.log('  im Originalfoto gesehen: ' + (bericht.gefunden.join('; ') || 'keine'));
     console.log('  im Studiobild VERSCHWUNDEN: ' + (bericht.verschwunden.join('; ') || 'keine'));
+    console.log('  im Studiobild HINZUGEKOMMEN: ' + (bericht.hinzugekommen.join('; ') || 'keine'));
   }
   console.log('Datei:              ' + ziel);
 }

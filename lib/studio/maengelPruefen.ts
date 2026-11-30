@@ -39,6 +39,16 @@ export interface Maengelbericht {
   gefunden: string[];
   /** Davon im Studiobild verschwunden -- das ist die Haftungsfrage. */
   verschwunden: string[];
+  /**
+   * Umgekehrt: Maengel, die das Studiobild zeigt und das Original nicht.
+   *
+   * Im Lauf vom 30.11.2026 sah das Ergebnis deutlich dreckiger aus als
+   * das Foto -- braune Schlieren an der Flanke, die dort vorher nicht
+   * waren. Das ist die mildere Richtung, weil es das Auto schlechter
+   * macht statt besser. Falsch ist es trotzdem: Der Haendler bekommt
+   * Fragen zu einem Schaden, den es nicht gibt.
+   */
+  hinzugekommen: string[];
   /** Modellname, damit im Bericht steht, wer das gesagt hat. */
   modell: string;
 }
@@ -54,9 +64,11 @@ const ANWEISUNG =
   + '- Ignore anything that is not part of the car: the yard, the ground, other vehicles, the weather.\n'
   + '- The car is smaller and lit differently in image 2. A flaw counts as still visible if you can make it out at all.\n'
   + '- Name each flaw in German, as briefly as a mechanic writes it on a job card, with the part it is on. For example "Wasserflecken Motorhaube" or "Felge vorne rechts Bordsteinschaden".\n\n'
+  + 'Then look at image 2 once more, on its own, and find the opposite: flaws that are visible there but are NOT on the car in image 1. Mud streaks, dirt, scratches or damage that the retouching invented.\n\n'
+
   + 'Answer with nothing but JSON in exactly this shape:\n'
-  + '{"gefunden":["..."],"verschwunden":["..."]}\n'
-  + '"gefunden" lists everything you saw in image 1. "verschwunden" lists only those entries that are no longer visible in image 2, spelled exactly as in "gefunden". If the car has no visible flaws at all, return empty lists.';
+  + '{"gefunden":["..."],"verschwunden":["..."],"hinzugekommen":["..."]}\n'
+  + '"gefunden" lists everything you saw in image 1. "verschwunden" lists only those entries that are no longer visible in image 2, spelled exactly as in "gefunden". "hinzugekommen" lists flaws visible in image 2 that the car does not have in image 1. If a list has no entries, return it empty.';
 
 function mitZeitlimit<T>(p: Promise<T>, ms: number): Promise<T | null> {
   return Promise.race([p, new Promise<null>((ok) => setTimeout(() => ok(null), ms))]);
@@ -110,11 +122,11 @@ export async function maengelVergleichen(original: Buffer, ergebnis: Buffer): Pr
     const text = teile.map((t) => t.text ?? '').join('');
     if (!text.trim()) { console.warn('[maengel] leere Antwort'); return null; }
 
-    const roh = JSON.parse(text) as { gefunden?: unknown; verschwunden?: unknown };
+    const roh = JSON.parse(text) as { gefunden?: unknown; verschwunden?: unknown; hinzugekommen?: unknown };
     const liste = (x: unknown): string[] =>
       Array.isArray(x) ? x.filter((e): e is string => typeof e === 'string' && e.trim().length > 0).map((e) => e.trim()) : [];
 
-    return { gefunden: liste(roh.gefunden), verschwunden: liste(roh.verschwunden), modell: MODELL };
+    return { gefunden: liste(roh.gefunden), verschwunden: liste(roh.verschwunden), hinzugekommen: liste(roh.hinzugekommen), modell: MODELL };
   } catch (err) {
     console.warn('[maengel] fehlgeschlagen:', err instanceof Error ? err.message : err);
     return null;

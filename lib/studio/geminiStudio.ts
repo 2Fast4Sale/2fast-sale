@@ -215,6 +215,20 @@ const anweisung = (firma?: string | null, schild: SchildModus = 'name') =>
   'Leave every scratch, scuff, dent, stone chip, rust spot, kerbed rim, sticker, dirt and dirty patch on this car exactly as it is in image 1. '
   + 'Put the car into the showroom shown in image 2.\n\n'
 
+  /*
+   * Der eine Satz, der zurueckkam.
+   *
+   * Die gekuerzte Anweisung liess am 30.11.2026 in beiden Laeufen die
+   * alte Umgebung in den Scheiben stehen: im Golf VII ein Nadelbaum in
+   * der hinteren Seitenscheibe, im Q7 die Hecke. Das ist die Stelle,
+   * in die ein Kaeufer hineinzoomt, weil er den Innenraum sehen will.
+   *
+   * Er steht hier einzeln und nicht als neuer Absatz-Block: Wenn die
+   * Scheiben wieder gruen werden, liegt es an diesem Satz, und man
+   * kann ihn aendern, ohne den Rest anzufassen.
+   */
+  + 'Look through every window, especially the small rear ones: nothing of the old place may stay visible behind the glass — no hedge, no tree, no sky.\n\n'
+
   + (schild === 'original'
     ? 'Leave the number plate as it is.'
     : schild === 'name' && firma
