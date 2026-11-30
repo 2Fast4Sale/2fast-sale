@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import {
   Upload, X, ChevronRight, ChevronLeft, Camera,
   CheckCircle2, Loader2,
-  Wand2, Eye, AlertCircle, Droplets, Lock, Download, RotateCcw,
+  Wand2, Eye, AlertCircle, AlertTriangle, Droplets, Lock, Download, RotateCcw,
 } from 'lucide-react';
 import { addWatermark } from '../../../../components/VehicleTools';
 import GuidedCapture, { SHOTS } from '../../../components/GuidedCapture';
@@ -152,6 +152,17 @@ interface Photo {
   fehlerText?: string;
   /* Welcher Weg das Bild gemacht hat — steht als Merkzettel auf dem Foto. */
   wegText?: string;
+  /**
+   * Was am Fahrzeug im Originalfoto zu sehen war und im Studiobild
+   * nicht mehr ist.
+   *
+   * Gemini malt über 70 Prozent der Fläche neu und räumt dabei auf.
+   * Bildliche Darstellungen werden nach § 5 Abs. 4 UWG wie Textangaben
+   * behandelt — ein Foto, das einen Mangel verschwinden lässt, ist eine
+   * irreführende Angabe. Deshalb steht die Liste am Foto und nicht nur
+   * im Serverlog: Der Händler kennt sein Auto und entscheidet.
+   */
+  maengelWeg?: string[];
   issues: QualityIssue[];
   analyzing: boolean;
   /**
@@ -835,7 +846,8 @@ function Step2Inner() {
         ? 'Gemini ' + data.verfeinert + (kurz ? ' · ' + kurz : '') + (data.anweisung ? ' · ' + data.anweisung : '') + ' · ' + (data.geaendert ?? '?') + '% Bild / ' + (data.fahrzeugGeaendert ?? '?') + '% Scheiben'
         : 'eigen' + (data.verfeinertGrund ? ' · ' + String(data.verfeinertGrund).slice(0, 40) : '');
       setPhotos(p => p.map(x => x.id === photo.id
-        ? { ...x, processed: result, processing: false, wegText: weg }
+        ? { ...x, processed: result, processing: false, wegText: weg,
+            maengelWeg: Array.isArray(data.maengelWeg) ? data.maengelWeg as string[] : [] }
         : x));
     } catch (err) {
       // In der Konsole (F12) steht der genaue Grund. Ohne diese Zeile wurde
@@ -881,7 +893,10 @@ function Step2Inner() {
     const foto = photos.find(x => x.id === id);
     if (!foto || foto.processing) return;
     setPhotos(list => list.map(x => x.id === id
-      ? { ...x, processed: null, wegText: undefined, error: false, fehlerText: undefined }
+      /* Die alte Mängelliste gehört zum alten Bild. Bliebe sie stehen,
+         warnte sie vor etwas, das im neuen Bild vielleicht wieder da
+         ist — oder sie verschwiege etwas Neues. */
+      ? { ...x, processed: null, wegText: undefined, maengelWeg: undefined, error: false, fehlerText: undefined }
       : x));
     /* Mit dem alten Zustand rechnen: processOne nimmt die Datei, nicht das Ergebnis. */
     await processOne({ ...foto, processed: null });
@@ -1614,6 +1629,30 @@ function Step2Inner() {
                         color: '#fff', fontSize: '10px', fontWeight: '700', padding: '3px 7px', borderRadius: '6px' }}
                     >
                       {p.wegText}
+                    </div>
+                  )}
+
+                  {/*
+                    Was beim Malen verlorengegangen ist.
+
+                    Bewusst auffällig und bewusst nicht wegklickbar: Das
+                    ist die einzige Stelle, an der der Händler erfährt,
+                    dass sein Kratzer im Studiobild fehlt. Er haftet für
+                    das Inserat — also muss er es sehen, bevor er das
+                    Bild übernimmt. Blockiert wird nichts; er kennt sein
+                    Auto, wir nicht.
+                  */}
+                  {p.maengelWeg && p.maengelWeg.length > 0 && !p.processing && (
+                    <div
+                      title={'Im Studiobild nicht mehr zu sehen: ' + p.maengelWeg.join('; ')
+                        + '\nBitte gegen das Fahrzeug prüfen — du haftest für das Inserat.'}
+                      style={{ position: 'absolute', top: '7px', right: '7px', maxWidth: '88%',
+                        background: '#dc2626', color: '#fff', fontSize: '10px', fontWeight: '700',
+                        padding: '3px 7px', borderRadius: '6px', lineHeight: 1.3,
+                        display: 'flex', alignItems: 'center', gap: '4px' }}
+                    >
+                      <AlertTriangle size={10} />
+                      {p.maengelWeg.length === 1 ? 'Entfernt: ' + p.maengelWeg[0] : p.maengelWeg.length + ' Dinge entfernt'}
                     </div>
                   )}
 

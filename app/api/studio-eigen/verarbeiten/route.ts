@@ -10,6 +10,7 @@ import { kennzeichenAufServerFinden, fahrzeugKastenFinden } from '../../../../li
 import { freistellGuete } from '../../../../lib/studio/freistellGuete';
 import { freistellenMitGemini, freistellGrund } from '../../../../lib/studio/geminiFreisteller';
 import { studioBildMitGemini, studioVerfeinernMitGemini, letzterGrund, GENUTZTES_MODELL, anteilGeaendertImKasten, ECHTE_BREITE } from '../../../../lib/studio/geminiStudio';
+import { maengelVergleichen } from '../../../../lib/studio/maengelPruefen';
 
 export const dynamic = 'force-dynamic';
 /*
@@ -403,10 +404,50 @@ export async function POST(req: NextRequest) {
           }
 
           /*
+           * ── Was ist beim Malen verlorengegangen? ─────────────────
+           *
+           * Gemini malt ueber 70 Prozent der Flaeche neu. Was dabei
+           * verschwindet, sieht niemand: Am 30.11.2026 waren "Aufkleber
+           * Frontscheibe rechts" und "Verschmutzung Reifen vorne links"
+           * im Ergebnis nicht mehr da, ohne dass irgendwo etwas stand.
+           *
+           * Das ist nicht bloss Kosmetik. Bildliche Darstellungen
+           * werden nach Paragraf 5 Absatz 4 UWG wie Textangaben
+           * behandelt: Ein Foto, das einen Mangel verschwinden laesst,
+           * ist eine irrefuehrende Angabe. Eine AGB-Klausel "der
+           * Haendler haftet" hilft dagegen nur, wenn der Haendler die
+           * Sache auch gesehen hat -- sonst steht in der Akte, dass
+           * unsere Software den Mangel entfernt und niemand gewarnt
+           * hat. Darum geht die Liste an die Oberflaeche.
+           *
+           * Es wird nichts verworfen und nichts blockiert. Der
+           * Haendler kennt sein Auto, wir nicht; er entscheidet.
+           *
+           * Schlaegt die Abfrage fehl, bleibt die Liste leer und das
+           * Bild geht trotzdem raus. Lieber kein Hinweis als kein Bild.
+           */
+          let maengelWeg: string[] = [];
+          let maengelGesehen: string[] = [];
+          try {
+            const bericht = await maengelVergleichen(quelle, fertig);
+            if (bericht) {
+              maengelWeg = bericht.verschwunden;
+              maengelGesehen = bericht.gefunden;
+              if (maengelWeg.length > 0) {
+                console.warn('[verarbeiten] Gemini hat entfernt:', maengelWeg.join('; '));
+              }
+            }
+          } catch (err) {
+            console.warn('[verarbeiten] Maengelpruefung misslang:', err);
+          }
+
+          /*
            * Keine Buchung mehr an dieser Stelle: bildGebucht hat jedes
            * erzeugte Bild einzeln gebucht, auch die verworfenen.
            */
           return NextResponse.json({
+            maengelWeg,
+            maengelGesehen,
             result: `data:image/jpeg;base64,${fertig.toString('base64')}`,
             kennzeichenErsetzt: true,
             kennzeichenQuelle: schildQuelle,
