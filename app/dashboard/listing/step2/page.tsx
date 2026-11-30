@@ -163,6 +163,18 @@ interface Photo {
    * im Serverlog: Der Händler kennt sein Auto und entscheidet.
    */
   maengelWeg?: string[];
+  /** Was die Prüfung im Originalfoto überhaupt gefunden hat — für die Quittung. */
+  maengelGesehen?: string[];
+  /**
+   * Wann der Händler den Hinweis quittiert hat, als ISO-Zeit aus der
+   * Datenbank.
+   *
+   * Nicht aus dem Browser: Die Systemuhr lässt sich stellen, und eine
+   * Uhrzeit, die der Rechner des Händlers gesetzt hat, belegt nichts.
+   */
+  maengelBestaetigtAm?: string;
+  /** Läuft gerade das Speichern der Quittung. */
+  maengelSpeichert?: boolean;
   issues: QualityIssue[];
   analyzing: boolean;
   /**
@@ -847,7 +859,9 @@ function Step2Inner() {
         : 'eigen' + (data.verfeinertGrund ? ' · ' + String(data.verfeinertGrund).slice(0, 40) : '');
       setPhotos(p => p.map(x => x.id === photo.id
         ? { ...x, processed: result, processing: false, wegText: weg,
-            maengelWeg: Array.isArray(data.maengelWeg) ? data.maengelWeg as string[] : [] }
+            maengelWeg: Array.isArray(data.maengelWeg) ? data.maengelWeg as string[] : [],
+            maengelGesehen: Array.isArray(data.maengelGesehen) ? data.maengelGesehen as string[] : [],
+            maengelBestaetigtAm: undefined }
         : x));
     } catch (err) {
       // In der Konsole (F12) steht der genaue Grund. Ohne diese Zeile wurde
@@ -878,6 +892,54 @@ function Step2Inner() {
   };
 
   /**
+   * Der Händler bestätigt, dass er gesehen hat, was im Studiobild fehlt.
+   *
+   * ── Warum das mehr ist als ein Haken ───────────────────────────────
+   *
+   * In den AGB steht, dass der Händler für sein Inserat haftet. Diese
+   * Klausel trägt nur so weit, wie er die Sache auch gesehen hat.
+   * Bildliche Darstellungen werden nach § 5 Abs. 4 UWG wie Textangaben
+   * behandelt — ein Foto, das einen Mangel verschwinden lässt, ist eine
+   * irreführende Angabe. Ohne Quittung steht im Streit nur, dass unsere
+   * Software etwas entfernt hat und niemand gewarnt wurde.
+   *
+   * Den Zeitstempel setzt die Datenbank, nicht dieser Browser: Eine
+   * Uhrzeit vom Rechner des Händlers wäre beliebig.
+   *
+   * Scheitert das Speichern, bleibt der rote Hinweis stehen und der
+   * Knopf bleibt klickbar. Lieber zweimal fragen als eine Quittung
+   * vortäuschen, die es nicht gibt.
+   */
+  const maengelQuittieren = async (photo: Photo, nr: number) => {
+    if (!photo.maengelWeg || photo.maengelWeg.length === 0) return;
+    if (photo.maengelBestaetigtAm || photo.maengelSpeichert) return;
+
+    setPhotos(p => p.map(x => x.id === photo.id ? { ...x, maengelSpeichert: true } : x));
+    try {
+      const res = await fetch('/api/maengel-quittung', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          draftId: entwurfId(),
+          fotoNr: nr,
+          entfernt: photo.maengelWeg,
+          gefunden: photo.maengelGesehen ?? [],
+          modell: 'gemini-3.8-flash',
+        }),
+      });
+      if (!res.ok) throw new Error('Server ' + res.status);
+      const daten = await res.json();
+      setPhotos(p => p.map(x => x.id === photo.id
+        ? { ...x, maengelSpeichert: false, maengelBestaetigtAm: daten.bestaetigtAm ?? new Date().toISOString() }
+        : x));
+    } catch (err) {
+      console.error('[Mängel] Quittung nicht gespeichert:', err);
+      setPhotos(p => p.map(x => x.id === photo.id ? { ...x, maengelSpeichert: false } : x));
+      alert('Die Bestätigung wurde nicht gespeichert. Bitte noch einmal klicken.');
+    }
+  };
+
+  /**
    * Ein fertiges Foto noch einmal rechnen lassen.
    *
    * Bisher ging das nicht: processAll ueberspringt alles, was schon
@@ -896,7 +958,8 @@ function Step2Inner() {
       /* Die alte Mängelliste gehört zum alten Bild. Bliebe sie stehen,
          warnte sie vor etwas, das im neuen Bild vielleicht wieder da
          ist — oder sie verschwiege etwas Neues. */
-      ? { ...x, processed: null, wegText: undefined, maengelWeg: undefined, error: false, fehlerText: undefined }
+      ? { ...x, processed: null, wegText: undefined, maengelWeg: undefined,
+          maengelGesehen: undefined, maengelBestaetigtAm: undefined, error: false, fehlerText: undefined }
       : x));
     /* Mit dem alten Zustand rechnen: processOne nimmt die Datei, nicht das Ergebnis. */
     await processOne({ ...foto, processed: null });
@@ -1644,15 +1707,53 @@ function Step2Inner() {
                   */}
                   {p.maengelWeg && p.maengelWeg.length > 0 && !p.processing && (
                     <div
-                      title={'Im Studiobild nicht mehr zu sehen: ' + p.maengelWeg.join('; ')
-                        + '\nBitte gegen das Fahrzeug prüfen — du haftest für das Inserat.'}
                       style={{ position: 'absolute', top: '7px', right: '7px', maxWidth: '88%',
-                        background: '#dc2626', color: '#fff', fontSize: '10px', fontWeight: '700',
-                        padding: '3px 7px', borderRadius: '6px', lineHeight: 1.3,
-                        display: 'flex', alignItems: 'center', gap: '4px' }}
+                        display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '4px' }}
                     >
-                      <AlertTriangle size={10} />
-                      {p.maengelWeg.length === 1 ? 'Entfernt: ' + p.maengelWeg[0] : p.maengelWeg.length + ' Dinge entfernt'}
+                      <div
+                        title={'Im Studiobild nicht mehr zu sehen: ' + p.maengelWeg.join('; ')
+                          + '\nBitte gegen das Fahrzeug prüfen — du haftest für das Inserat.'}
+                        style={{ maxWidth: '100%',
+                          background: p.maengelBestaetigtAm ? 'rgba(100,116,139,0.9)' : '#dc2626',
+                          color: '#fff', fontSize: '10px', fontWeight: '700',
+                          padding: '3px 7px', borderRadius: '6px', lineHeight: 1.3,
+                          display: 'flex', alignItems: 'center', gap: '4px' }}
+                      >
+                        <AlertTriangle size={10} />
+                        {p.maengelWeg.length === 1 ? 'Entfernt: ' + p.maengelWeg[0] : p.maengelWeg.length + ' Dinge entfernt'}
+                      </div>
+
+                      {/*
+                        Die Quittung. Vor dem Klick rot und fordernd, danach
+                        grau mit Uhrzeit — der Händler soll sehen, dass
+                        wirklich etwas festgehalten wurde und nicht nur ein
+                        Haken umgesprungen ist.
+                      */}
+                      {p.maengelBestaetigtAm ? (
+                        <span
+                          title={'Bestätigt am ' + new Date(p.maengelBestaetigtAm).toLocaleString('de-DE')
+                            + '\nFestgehalten: ' + p.maengelWeg.join('; ')}
+                          style={{ background: 'rgba(16,185,129,0.9)', color: '#fff', fontSize: '9px',
+                            fontWeight: '700', padding: '2px 6px', borderRadius: '5px',
+                            display: 'flex', alignItems: 'center', gap: '3px' }}
+                        >
+                          <CheckCircle2 size={9} />
+                          Bestätigt {new Date(p.maengelBestaetigtAm).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}
+                        </span>
+                      ) : (
+                        <button
+                          onClick={(e) => { e.stopPropagation(); maengelQuittieren(p, i + 1); }}
+                          disabled={p.maengelSpeichert}
+                          title={'Du bestätigst, dass du gesehen hast, was im Studiobild fehlt:\n'
+                            + p.maengelWeg.join('; ')
+                            + '\n\nDas wird mit Uhrzeit gespeichert. Du haftest für das Inserat.'}
+                          style={{ background: '#fff', color: '#dc2626', fontSize: '9px', fontWeight: '800',
+                            padding: '3px 7px', borderRadius: '5px', border: '1px solid #dc2626',
+                            cursor: p.maengelSpeichert ? 'wait' : 'pointer', whiteSpace: 'nowrap' }}
+                        >
+                          {p.maengelSpeichert ? 'speichert …' : 'Gesehen & übernommen'}
+                        </button>
+                      )}
                     </div>
                   )}
 
