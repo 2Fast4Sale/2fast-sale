@@ -44,6 +44,7 @@ import {
 import { BRAND_NAMES, getModels, markeModellAusScan } from '../../../../lib/carDatabase';
 import MarkenZeichen, { hatZeichen } from '../../../components/MarkenZeichen';
 import { EQUIPMENT_DB, ALL_EQUIPMENT, searchEquipment } from '../../../../lib/equipmentDatabase';
+import { pflichtausstattung } from '../../../../lib/ausstattungPflicht';
 import EnvkvFields from '../../../components/EnvkvFields';
 import { validateEnvkv, isEnvkvRequired, type EnvkvData, type VehicleKind } from '../../../../lib/envkv';
 import { entwurfId, entwurfNeu } from '../../../../lib/entwurf';
@@ -417,6 +418,34 @@ export default function Formular({ stil = 'werkstatt' }: { stil?: Stil } = {}) {
   const [envkvOffen, setEnvkvOffen]             = useState(false);
   const [ausstattungSuche, setAusstattungSuche] = useState('');
   const [kategorieOffen, setKategorieOffen]     = useState<string | null>(null);
+
+  /**
+   * Die Ausstattung des zuletzt fertig gemachten Inserats.
+   *
+   * ── Warum das der größte Zeitgewinn ist ──────────────────────────
+   *
+   * Die Liste hat 134 Merkmale. Ein Händler, der im Monat zwanzig
+   * Autos einstellt, stellt meistens ähnliche Autos ein — dieselbe
+   * Marke, dieselbe Klasse, dieselbe Ausstattungslinie. Er hakt also
+   * zwanzigmal fast dasselbe an.
+   *
+   * Das hier ist kein Raten und keine Modellannahme: Es ist SEINE
+   * eigene Auswahl vom letzten Mal, die er damals bestätigt hat. Er
+   * übernimmt sie mit einem Klick und streicht, was nicht passt —
+   * streichen geht schneller als suchen.
+   *
+   * Im Browser gespeichert, nicht in der Datenbank: Es ist eine
+   * Bequemlichkeit und kein Beleg. Fehlt sie, erscheint der Knopf
+   * einfach nicht.
+   */
+  const [letzteAusstattung, setLetzteAusstattung] = useState<string[]>([]);
+  useEffect(() => {
+    try {
+      const roh = localStorage.getItem('letzte_ausstattung');
+      const liste = roh ? JSON.parse(roh) : null;
+      if (Array.isArray(liste)) setLetzteAusstattung(liste.filter((e: unknown) => typeof e === 'string'));
+    } catch { /* kaputter oder voller Speicher: dann eben ohne */ }
+  }, []);
   const [unterwegs, setUnterwegs]     = useState(false);
   const [schmal, setSchmal]           = useState(false);
 
@@ -640,6 +669,20 @@ export default function Formular({ stil = 'werkstatt' }: { stil?: Stil } = {}) {
         merken();
       } catch { /* dann eben nur ueber die URL-Parameter weiter */ }
     }
+
+    /*
+     * Die Ausstattung dieses Inserats fuer das naechste merken.
+     *
+     * Hier und nicht frueher: Erst wenn er auf Weiter klickt, hat er
+     * die Liste wirklich so gewollt. Eine halb angehakte Auswahl waere
+     * beim naechsten Mal mehr Arbeit als gar keine.
+     */
+    try {
+      if (data.equipment.length > 0) {
+        localStorage.setItem('letzte_ausstattung', JSON.stringify(data.equipment));
+      }
+    } catch { /* voller Speicher: dann gibt es beim naechsten Mal keinen Knopf */ }
+
     const p = new URLSearchParams({
       brand: markeModell, km: data.km, price: data.price,
       year: data.firstRegistration, fuel: data.fuelType,
@@ -658,6 +701,23 @@ export default function Formular({ stil = 'werkstatt' }: { stil?: Stil } = {}) {
   const ausstattungTreffer = useMemo(
     () => (ausstattungSuche.trim() ? searchEquipment(ausstattungSuche).slice(0, 10) : []),
     [ausstattungSuche],
+  );
+
+  /*
+   * Was das Fahrzeug nach dem Gesetz haben muss, abgeleitet aus dem
+   * Erstzulassungsdatum — siehe lib/ausstattungPflicht.ts. Fehlt das
+   * Datum oder liegt es vor dem Stichtag, kommt eine leere Liste.
+   */
+  const pflichtVorschlag = useMemo(
+    () => pflichtausstattung(data.firstRegistration, data.equipment),
+    [data.firstRegistration, data.equipment],
+  );
+
+  /* Vom letzten Inserat nur das anbieten, was noch nicht angehakt ist —
+     sonst steht am Knopf eine Zahl, die nichts tut. */
+  const letzteNeu = useMemo(
+    () => letzteAusstattung.filter(e => !data.equipment.includes(e)),
+    [letzteAusstattung, data.equipment],
   );
 
   /* ── Bausteine des Datenblatts ── */
@@ -1281,6 +1341,54 @@ export default function Formular({ stil = 'werkstatt' }: { stil?: Stil } = {}) {
                       </p>
                     )}
                   </div>
+
+                  {/*
+                    Zwei Abkürzungen, bevor er die 134 Merkmale durchgeht.
+                    Beide fügen nur hinzu und löschen nie etwas — was er
+                    schon angehakt hat, bleibt.
+                  */}
+                  {(pflichtVorschlag.ids.length > 0 || letzteNeu.length > 0) && (
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 7, marginBottom: 10 }}>
+
+                      {/* Die eigene Auswahl vom letzten Mal. Spart bei
+                          ähnlichen Fahrzeugen den größten Teil der Arbeit. */}
+                      {letzteNeu.length > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => setzen('equipment', [...data.equipment, ...letzteNeu])}
+                          style={{
+                            padding: '9px 13px', borderRadius: 8, textAlign: 'left',
+                            border: `1px solid ${T.linie}`, background: T.blatt, cursor: 'pointer',
+                            fontFamily: T.schrift, fontSize: 12.5, color: T.gedämpft, fontWeight: 600,
+                          }}>
+                          {letzteNeu.length} Merkmale vom letzten Inserat übernehmen
+                          <span style={{ display: 'block', fontWeight: 400, fontSize: 11.5, color: T.leise, marginTop: 3 }}>
+                            Deine eigene Auswahl von vorhin — danach streichen, was nicht passt.
+                          </span>
+                        </button>
+                      )}
+
+                      {/* Pflichtausstattung nach Erstzulassungsdatum. Kein
+                          Raten: Ohne diese Systeme hätte das Fahrzeug keine
+                          Zulassung bekommen. Trotzdem nur ein Vorschlag —
+                          bei einem Import kann es abweichen. */}
+                      {pflichtVorschlag.ids.length > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => setzen('equipment', [...data.equipment, ...pflichtVorschlag.ids])}
+                          style={{
+                            padding: '9px 13px', borderRadius: 8, textAlign: 'left',
+                            border: `1px solid ${T.linie}`, background: T.blatt, cursor: 'pointer',
+                            fontFamily: T.schrift, fontSize: 12.5, color: T.gedämpft, fontWeight: 600,
+                          }}>
+                          Gesetzlich vorgeschrieben: {pflichtVorschlag.ids.length} Merkmale übernehmen
+                          <span style={{ display: 'block', fontWeight: 400, fontSize: 11.5, color: T.leise, marginTop: 3 }}>
+                            {pflichtVorschlag.grund}
+                          </span>
+                        </button>
+                      )}
+                    </div>
+                  )}
 
                   <div style={{ position: 'relative', marginBottom: ausstattungOffen ? 10 : 0 }}>
                     <Plus size={14} color={T.leise} style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)' }} />
