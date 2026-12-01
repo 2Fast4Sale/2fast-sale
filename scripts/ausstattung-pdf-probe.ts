@@ -28,6 +28,16 @@ import fs from 'fs';
 import path from 'path';
 import PDFDocument from 'pdfkit';
 import Anthropic from '@anthropic-ai/sdk';
+
+/* Schluessel aus .env.local -- tsx laedt die Datei nicht von selbst.
+   Ohne das bricht die Probe mit 'Kein ANTHROPIC_API_KEY gesetzt' ab,
+   obwohl der Schluessel hinterlegt ist. Siehe schein-test.ts. */
+try {
+  for (const zeile of fs.readFileSync('.env.local', 'utf8').split(/\r?\n/)) {
+    const m = zeile.match(/^([A-Z0-9_]+)=(.*)$/);
+    if (m && !process.env[m[1]]) process.env[m[1]] = m[2].replace(/^"|"$/g, '');
+  }
+} catch { /* ohne Datei zaehlt nur die Umgebung */ }
 import { normalizeEquipmentList } from '../lib/equipmentDatabase';
 
 const WURZEL = path.resolve(__dirname, '..');
