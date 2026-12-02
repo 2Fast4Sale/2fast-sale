@@ -112,8 +112,55 @@ Geschäft, und du fasst es nicht an.
 
 | Datum | Händler | Fotos? | mobile.de/Monat | SilverDAT? |
 |---|---|---|---|---|
-| | | | | |
-| | | | | |
+| 02.12. | 1 | selbst | nicht gefragt | nein |
+| 02.12. | 2 | selbst | nicht gefragt | nein |
+| 02.12. | 3 | selbst | nicht gefragt | nein |
+
+Dazu von allen drei: **ein Inserat dauert 45 bis 60 Minuten**, davon
+rund 20 Minuten nur das Anlegen.
+
+### Was die drei Antworten entscheiden
+
+**SilverDAT: 0 von 3.** Damit ist die DAT vom Tisch — als Kosten und
+als Gegner.
+
+- Keine Bronze-Partnerschaft. **5.198 € im ersten Jahr nicht
+  ausgegeben.**
+- Die Frage „je Abruf oder je Monat" ist nicht mehr dringend.
+- Der gefährliche Satz aus der DAT-Mail — *SilverDAT hat schon eine
+  Schnittstelle zu allen Fahrzeugbörsen* — trifft keinen deiner drei
+  Händler. Sie haben SilverDAT nicht, also auch die Schnittstelle
+  nicht.
+- Die Ausstattung kommt aus der **Fahrzeugmappe** (rund 2 Cent je
+  Inserat, gemessen) plus letzte Auswahl plus Pflichtmerkmale. Das ist
+  der Weg, nicht der Notweg.
+
+**Fotos selbst: 3 von 3. Das ist die schlechte Nachricht.**
+
+Es gibt **keinen Fotografen, den du ersetzt, und damit keinen Posten
+im Budget.** Die 20 bis 60 €, mit denen vorher gerechnet wurde, gibt
+heute niemand aus. Deine 7,50 € sind kein Umschichten, sondern neues
+Geld — und neues Geld ist das Schwerste, was man verkaufen kann.
+
+Übrig bleibt nur das Zeitargument: 7,50 € gegen 16 € Arbeitszeit. Das
+trägt, aber nur, wenn er seine eigene Zeit als Geld rechnet. Viele
+tun das nicht.
+
+### Was als nächstes gemessen wird
+
+Nicht reden — zeigen. Dieselben drei anrufen:
+
+> „Ich habe Ihnen letzte Woche drei Fragen gestellt. Dürfte ich eines
+> Ihrer Autos einmal kostenlos durchlaufen lassen? Sie schicken mir
+> Ihre Handyfotos, ich schicke Ihnen zurück, wie es im Inserat
+> aussähe. Kostet Sie nichts und keine Verpflichtung."
+
+Sagt einer ja, hast du **echte Händlerfotos** — und damit die erste
+Messung der Bildqualität an Material, das nicht du ausgesucht hast.
+Das ist zugleich der schwerste Test, den das Produkt bisher hatte.
+
+Sagt nach den Bildern einer **„was kostet das"**, ist das der Moment
+für die Gewerbeanmeldung. Vorher nicht.
 
 ---
 
@@ -134,3 +181,67 @@ Dann hast du zwei Datenpunkte und weißt mehr als heute. Zwei Nein
 heißt nicht, dass es niemand kauft — es heißt, dass du beim dritten
 anders fragen musst. Erst bei fünf gleichen Antworten ist es ein
 Ergebnis.
+
+---
+
+## Nachtrag 02.12.2026 — wie lange ein Inserat heute dauert
+
+Zwei Zahlen von Händlern, und sie widersprechen sich nicht:
+
+- **rund 20 Minuten** — nur das Inserat anlegen, Daten und Text
+- **45 bis 60 Minuten** — mit Fotos, mit allem, bis es online ist
+
+**Die zweite Zahl ist die, die zählt.** Sie ist auch die, die das
+Geschäftsmodell trägt.
+
+### Woran die Stunde draufgeht, und was wir anfassen
+
+| Teil | geschätzt | fasst 2Fast4Sale an? |
+|---|---|---|
+| Auto rangieren, waschen, 8–10 Fotos machen | 15–25 min | **nein** — bleibt beim Händler |
+| Bilder sichten, zuschneiden, Kennzeichen pixeln, aufhellen | 15–20 min | **ja, komplett** |
+| Fahrzeugdaten eintippen | 2–3 min | ja, Schein-Foto, 13 Felder, 0 Fehler |
+| Ausstattung durchklicken | 3–8 min | ja, Mappe + letzte Auswahl + Pflichtmerkmale |
+| Text schreiben, Preis, hochladen | 5–10 min | ja |
+
+Beim Händler bleiben die Fotos selbst plus ein paar Minuten
+Durchsehen und Bestätigen: **grob 20 bis 30 Minuten statt 45 bis 60.**
+
+### Was die gesparte Zeit wert ist
+
+Ein Verkäufer kostet mit allem rund 35 € die Stunde.
+
+| | |
+|---|---|
+| gespart je Inserat | 25–30 Minuten |
+| in Geld | **15 bis 18 €** |
+| dein Preis | **7,50 €** |
+
+**Er zahlt 7,50 € und spart 16 €.** Das ist Faktor 2, und das ist eine
+Rechnung, die man am Telefon vorlesen kann.
+
+Bei 20 Inseraten im Monat: **8 bis 10 Stunden**, die er nicht am
+Rechner sitzt. Ein ganzer Arbeitstag.
+
+### Der Einwand, der kommt
+
+> „Meine Zeit kostet mich nichts, ich bin ja eh da."
+
+Stimmt kassenmäßig. Gesparte Zeit wird nur dann Geld, wenn er sie
+anders nutzt — mehr Autos einstellen, verkaufen, einkaufen. Darum ist
+die Antwort nicht „Sie sparen 16 €", sondern:
+
+> **„Wie viele Autos stehen bei Ihnen gerade ohne Inserat auf dem Hof,
+> weil keiner dazu kommt?"**
+
+Da wird aus gesparter Zeit Umsatz. Und die Antwort ist fast nie null.
+
+### Was dadurch NICHT wichtiger wird
+
+Die Ausstattungs-Abkürzungen von gestern sparen 3 bis 8 Minuten — ein
+Fünftel der Ersparnis. Der große Posten ist die **Bildbearbeitung**,
+15 bis 20 Minuten, und die nimmt Gemini ganz weg.
+
+**Die Bildqualität ist das Produkt.** Alles andere ist Komfort, der
+funktionieren muss, damit er nicht abspringt — aber bezahlt wird für
+die Bilder.

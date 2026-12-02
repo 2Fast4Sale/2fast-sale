@@ -216,6 +216,28 @@ const anweisung = (firma?: string | null, schild: SchildModus = 'name') =>
   + 'Put the car into the showroom shown in image 2.\n\n'
 
   /*
+   * Der Satz gegen das Neuzeichnen.
+   *
+   * Am 02.12.2026 kam das erste echte Haendlerfoto: eine dunkelblaue
+   * E-Klasse W211, von vorne RECHTS fotografiert, Tuer offen, nasse
+   * Motorhaube. Gemini lieferte dasselbe Auto von vorne LINKS, Tuer
+   * zu, auf anderen Felgen. Also kein freigestelltes Foto im neuen
+   * Raum, sondern ein NEU GEZEICHNETES Auto, das dem echten aehnelt.
+   *
+   * Das ist der schwerste Fehler, den die Bildverarbeitung machen
+   * kann: Wenn das Modell die Ansicht frei waehlt, zeichnet es jedes
+   * Blech neu, und dann steht kein Kratzer mehr da, wo er wirklich
+   * ist. Der Haendler haftet fuer ein Bild, das es so nie gab.
+   *
+   * Darum wird die Kameraposition hier ausdruecklich festgenagelt.
+   * Wenn das Auto wieder gedreht zurueckkommt, liegt es an diesem
+   * Satz -- und dann ist der Weg ueber Gemini allein am Ende.
+   */
+  + 'Keep the camera exactly where it was in image 1: same angle, same side of the car, same height, same distance. '
+  + 'Do not rotate, mirror, re-pose or re-draw the car, and do not close an open door or change the wheels. '
+  + 'Cut this exact car out of image 1 and place it in the new room unchanged.\n\n'
+
+  /*
    * Der eine Satz, der zurueckkam.
    *
    * Die gekuerzte Anweisung liess am 30.11.2026 in beiden Laeufen die

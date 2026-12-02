@@ -31,6 +31,22 @@
  * Darum wird hier auch kein Bild verworfen. Die Liste wird gezeigt.
  */
 
+/*
+ * Wie gross die beiden Bilder in die Pruefung gehen.
+ *
+ * Bis zum 02.12.2026 waren es 1024 Pixel mit der Begruendung, es solle
+ * Flecken sehen und keine Spaltmasse messen. Am echten Haendlerfoto
+ * (dunkelblaue E-Klasse, nasse Motorhaube) war das zu wenig: Auf dem
+ * Original ist die ganze Haube mit Wassertropfen uebersaet, im
+ * Studiobild ist die Mitte sauber -- und die Pruefung meldete
+ * "verschwunden: keine". Bei 1024 Pixel ist das Fahrzeug noch rund
+ * 500 Pixel breit, ein Wassertropfen also weniger als ein Pixel.
+ *
+ * Eine Pruefung, die zu grob hinsieht, ist schlimmer als keine: Sie
+ * gibt gruenes Licht auf ein geschoentes Bild.
+ */
+const AUFLOESUNG = Number(process.env.GEMINI_TEXT_AUFLOESUNG || '2048');
+
 const MODELL = process.env.GEMINI_TEXT_MODELL || 'gemini-3.8-flash';
 const ZEITLIMIT_MS = Number(process.env.GEMINI_TEXT_ZEITLIMIT_MS || '60000');
 
@@ -62,7 +78,9 @@ const ANWEISUNG =
   + 'Rules:\n'
   + '- Only list what you actually see in image 1. Never invent damage.\n'
   + '- Ignore anything that is not part of the car: the yard, the ground, other vehicles, the weather.\n'
-  + '- The car is smaller and lit differently in image 2. A flaw counts as still visible if you can make it out at all.\n'
+  + '- The car is lit differently in image 2. Judge honestly: do not call a flaw still visible just because the car looks similar overall.\n'
+  + '- Dirt, dust and water spots cover an area. Compare how much of the panel they cover. If a panel is clearly cleaner in image 2 than in image 1, that counts as removed, even when a few spots are left at the edges.\n'
+  + '- Pay particular attention to the bonnet, the headlights and the front bumper. That is where retouching cleans first.\n'
   + '- Name each flaw in German, as briefly as a mechanic writes it on a job card, with the part it is on. For example "Wasserflecken Motorhaube" or "Felge vorne rechts Bordsteinschaden".\n\n'
   + 'Then look at image 2 once more, on its own, and find the opposite: flaws that are visible there but are NOT on the car in image 1. Mud streaks, dirt, scratches or damage that the retouching invented.\n\n'
 
@@ -89,8 +107,8 @@ export async function maengelVergleichen(original: Buffer, ergebnis: Buffer): Pr
        schon an der Aufloesung erkennt, welches das "schoene" ist.
        1024 reicht: Es soll Flecken sehen, keine Spaltmasse messen. */
     const [a, b] = await Promise.all([
-      sharp(original).resize(1024, 1024, { fit: 'inside' }).jpeg({ quality: 92 }).toBuffer(),
-      sharp(ergebnis).resize(1024, 1024, { fit: 'inside' }).jpeg({ quality: 92 }).toBuffer(),
+      sharp(original).resize(AUFLOESUNG, AUFLOESUNG, { fit: 'inside' }).jpeg({ quality: 92 }).toBuffer(),
+      sharp(ergebnis).resize(AUFLOESUNG, AUFLOESUNG, { fit: 'inside' }).jpeg({ quality: 92 }).toBuffer(),
     ]);
 
     const antwort = await mitZeitlimit(fetch(
