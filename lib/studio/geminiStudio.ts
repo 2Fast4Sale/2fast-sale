@@ -212,7 +212,21 @@ export type SchildModus = 'name' | 'neutral' | 'original';
  * Die Maengelpruefung im selben Lauf sagt, was verlorengegangen ist.
  */
 const anweisung = (firma?: string | null, schild: SchildModus = 'name') =>
-  'Leave every scratch, scuff, dent, stone chip, rust spot, kerbed rim, sticker, dirt and dirty patch on this car exactly as it is in image 1. '
+  /*
+   * Der erste Satz, und der wichtigste.
+   *
+   * Am 02.12.2026 kam das Auto aus dem ersten echten Haendlerfoto
+   * geputzt zurueck: Wassertropfen von der Motorhaube weg,
+   * Scheinwerfer poliert, Stossstange glatt, dazu ein Kennzeichen an
+   * einem Wagen, der vorne keins hat. Die Anweisung sagte bis dahin
+   * nur, welche EINZELNEN Dinge stehenbleiben muessen -- eine Liste,
+   * und was nicht auf der Liste steht, raeumt das Modell auf.
+   *
+   * Darum steht jetzt die Regel vor der Liste: Das Auto selbst wird
+   * NICHT angefasst. Geaendert wird nur, was um das Auto herum ist.
+   */
+  'Do not change the car itself in any way. Leave it exactly as it is in image 1: same paint, same dirt, same wear, same parts, same number plate or no number plate at all. You are only allowed to change what is AROUND the car -- the background, the ground and the light. If something about the car looks worn, dirty or damaged, that is how the car is, and it stays. Add nothing to the car that is not in image 1. '
+  + 'Leave every scratch, scuff, dent, stone chip, rust spot, kerbed rim, sticker, dirt and dirty patch on this car exactly as it is in image 1. '
   + 'Put the car into the showroom shown in image 2.\n\n'
 
   /*
