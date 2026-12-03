@@ -7,5 +7,6 @@
   "hoehe": 1280,
   "bodenglanz": 0.03,
   "wandlinie": 0.6639,
-  "zuschnitt": 0.8
+  "zuschnitt": 0.8,
+  "decke": 0.25
 }

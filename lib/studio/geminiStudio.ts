@@ -242,7 +242,7 @@ const anweisung = (firma?: string | null, schild: SchildModus = 'name') =>
    * Ein Modell haelt sich eher an "etwa zwei Drittel der Bildbreite"
    * als an "nicht zu gross" -- darum stehen hier Zahlen.
    */
-  + 'The room is a large hall and the camera stands well back. The car must take up about two thirds of the image width, not more. Leave clear space above the roof -- at least the height of one wheel between the roof and the ceiling -- and leave floor visible in front of the car and behind it. The car must not touch any wall, the ceiling or the edge of the picture.\n\n'
+  + 'The room is a large hall and the camera stands well back. The car must take up about two thirds of the image width, not more. Do not show the ceiling: the picture ends on the wall, well above the roof of the car. Leave clear space above the roof -- at least the height of one wheel -- and leave floor visible in front of the car and behind it. The car must not touch any wall, the ceiling or the edge of the picture.\n\n'
 
   /*
    * Der Satz gegen das Neuzeichnen.

@@ -4,7 +4,7 @@ import { logApiCost, imageCostMicros, currentUserId } from '../../../../lib/apiC
 import { komponieren, STANDARD, type KompositorEinstellungen } from '../../../../lib/studio/kompositor';
 import { schattenMitGemini } from '../../../../lib/studio/geminiSchatten';
 import { studioHintergrund, raumAusCode, type StudioHintergrund } from '../../../../lib/studio/hintergrund';
-import { raum, raumBild } from '../../../../lib/studio/raeume';
+import { raum, raumBild, raumBildOhneDecke } from '../../../../lib/studio/raeume';
 import { ersetzeKennzeichen, ersetzeKennzeichenImKasten, istEchtesKennzeichen, type KennzeichenKasten } from '../../../../lib/studio/kennzeichen';
 import { kennzeichenAufServerFinden, fahrzeugKastenFinden } from '../../../../lib/studio/kennzeichenModell';
 import { freistellGuete } from '../../../../lib/studio/freistellGuete';
@@ -362,10 +362,16 @@ export async function POST(req: NextRequest) {
          * Schritt 0 der Anweisung verlangt dasselbe von Gemini; ob es
          * sich daran haelt, zeigt das Bild.
          */
-        let ki = await studioBildMitGemini(quelle, raumBild(halle), zielBreite, zielHoehe, schildName, bildGebucht, schildModus, Boolean(kurzeAnweisung));
+        /* Die Vorlage fuer Gemini ohne Decke -- sonst steht das Auto in
+           einer Kiste. Der eigene Kompositor weiter unten bekommt
+           weiter das volle Bild, weil seine Schattenrechnung auf der
+           vollen Bildhoehe beruht. */
+        const hallenFuerGemini = await raumBildOhneDecke(halle);
+
+        let ki = await studioBildMitGemini(quelle, hallenFuerGemini, zielBreite, zielHoehe, schildName, bildGebucht, schildModus, Boolean(kurzeAnweisung));
         if (!ki) {
           console.info('[verarbeiten] erster Gemini-Versuch nicht verwendbar (' + letzterGrund + '), zweiter Anlauf');
-          ki = await studioBildMitGemini(quelle, raumBild(halle), zielBreite, zielHoehe, schildName, bildGebucht, schildModus, Boolean(kurzeAnweisung));
+          ki = await studioBildMitGemini(quelle, hallenFuerGemini, zielBreite, zielHoehe, schildName, bildGebucht, schildModus, Boolean(kurzeAnweisung));
         }
         if (ki) {
           /*

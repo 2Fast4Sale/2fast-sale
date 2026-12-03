@@ -35,6 +35,21 @@ export interface Raum {
   brennweite: number;
   /** Wie stark sich ein Fahrzeug in diesem Boden spiegelt, 0 bis 1. */
   bodenglanz: number;
+  /**
+   * Anteil der Bildhoehe, der oben Decke ist -- 0 heisst: keine Decke
+   * im Bild.
+   *
+   * Nur fuer den Gemini-Weg. Das Modell malt die Vorlage nach, und
+   * wenn darin eine Decke steckt, steht das Auto in einer Kiste: Am
+   * 03.12.2026 war im Studiobild die Decke knapp ueber dem Dach und
+   * die Rueckwand dicht hinter dem Heck. Ein Ausstellungsraum ohne
+   * sichtbare Decke wirkt hoch, auch wenn er es nicht ist.
+   *
+   * Der eigene Kompositor rechnet weiter mit dem vollen Bild: Seine
+   * Werte "horizont" und "wandlinie" sind Anteile DIESER Bildhoehe,
+   * und ein Beschnitt wuerde den Schatten verschieben.
+   */
+  decke: number;
   breite: number;
   hoehe: number;
 }
@@ -110,6 +125,7 @@ export function raeume(): Raum[] {
         kameraHoehe: typeof m.kameraHoehe === 'number' ? m.kameraHoehe : 1.55,
         brennweite:  typeof m.brennweite  === 'number' ? m.brennweite  : 55,
         bodenglanz:  typeof m.bodenglanz  === 'number' ? m.bodenglanz  : 0.08,
+        decke:       typeof m.decke       === 'number' ? m.decke       : 0,
         breite:      typeof m.breite      === 'number' ? m.breite      : 1920,
         hoehe:       typeof m.hoehe       === 'number' ? m.hoehe       : 1280,
       });
@@ -127,6 +143,31 @@ export function raum(name?: string | null): Raum | null {
   const alle = raeume();
   if (alle.length === 0) return null;
   return alle.find((r) => r.name === name) ?? alle.find((r) => r.name === STANDARD_RAUM) ?? alle[0];
+}
+
+/**
+ * Die Vorlage fuer Gemini -- ohne Decke.
+ *
+ * Gemini bekommt dieses Bild als "image 2" und baut den Raum danach.
+ * Was oben weggeschnitten ist, taucht im Ergebnis nicht auf, und der
+ * Raum wirkt hoch statt wie eine Kiste. Fuer Raeume ohne Deckenanteil
+ * ist es dasselbe Bild.
+ *
+ * Bewusst NICHT in raumBild(): Der eigene Kompositor legt das Auto
+ * anhand von horizont und wandlinie in das volle Bild. Ein Beschnitt
+ * dort wuerde den Schatten an die falsche Stelle setzen.
+ */
+export async function raumBildOhneDecke(r: Raum): Promise<Buffer> {
+  const roh = raumBild(r);
+  if (!r.decke || r.decke <= 0 || r.decke >= 0.9) return roh;
+  const sharp = (await import('sharp')).default;
+  const bild = sharp(roh);
+  const m = await bild.metadata();
+  const h = m.height ?? r.hoehe;
+  const oben = Math.round(h * r.decke);
+  if (oben < 1 || oben >= h) return roh;
+  return bild.extract({ left: 0, top: oben, width: m.width ?? r.breite, height: h - oben })
+    .jpeg({ quality: 92 }).toBuffer();
 }
 
 /** Bilddaten des Raums von der Platte. */

@@ -36,7 +36,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import sharp from 'sharp';
 import { studioBildMitGemini, letzterGrund, ECHTE_BREITE } from '../lib/studio/geminiStudio';
-import { raum, raumBild } from '../lib/studio/raeume';
+import { raum, raumBildOhneDecke } from '../lib/studio/raeume';
 import { kennzeichenAufServerFinden } from '../lib/studio/kennzeichenModell';
 import { ersetzeKennzeichenImKasten } from '../lib/studio/kennzeichen';
 import { maengelVergleichen } from '../lib/studio/maengelPruefen';
@@ -74,7 +74,7 @@ if (!halle) {
 const ziel = zielArg ?? path.join('tools/proben/gemini', path.basename(foto, path.extname(foto)) + '_' + raumName + '.jpg');
 
 async function main() {
-  const hallenBild = raumBild(halle!);
+  const hallenBild = await raumBildOhneDecke(halle!);
   fs.mkdirSync(path.dirname(ziel), { recursive: true });
   const start = Date.now();
 
