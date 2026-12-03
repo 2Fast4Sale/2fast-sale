@@ -137,7 +137,33 @@ export async function freistellenMitGemini(
      * verschmerzbar, fuer die Farbe waere es das nicht. Deshalb wird aus
      * dieser Antwort auch nur die Maske gelesen.
      */
-    const roh = await sharp(Buffer.from(bildTeil.inlineData.data, 'base64'))
+    /*
+     * Erst pruefen, ob die Antwort ueberhaupt dasselbe Bildformat hat.
+     *
+     * Am 03.12.2026 kam am Haendlerfoto (hochkant 1500x2000) eine
+     * Maske zurueck, die das Fahrzeug rechts mit einer geraden
+     * senkrechten Kante abgeschnitten hat -- die halbe Front fehlte.
+     * Ursache ist diese Zeile: 'fill' zieht die Antwort auf die Masze
+     * des Originals, egal welches Format sie hat. Hat das Modell ein
+     * quadratisches oder querformatiges Bild geliefert, sitzt die
+     * Maske danach an der falschen Stelle, und es wird mitten durchs
+     * Auto geschnitten.
+     *
+     * Eine verschobene Maske ist schlimmer als gar keine: Das Ergebnis
+     * sieht auf den ersten Blick fertig aus. Darum lieber ablehnen --
+     * der Aufrufer nimmt dann den anderen Weg.
+     */
+    const antwortBild = sharp(Buffer.from(bildTeil.inlineData.data, 'base64'));
+    const am = await antwortBild.metadata();
+    const abw = Math.abs(((am.width ?? 1) / (am.height ?? 1)) / (breite / hoehe) - 1);
+    console.info('[gemini-freisteller] Antwort ' + (am.width ?? 0) + 'x' + (am.height ?? 0)
+      + ', Foto ' + breite + 'x' + hoehe + ', Formatabweichung ' + (abw * 100).toFixed(1) + ' %');
+    if (abw > 0.02) {
+      letzterGrund = `Antwort hat ein anderes Bildformat (${(abw * 100).toFixed(0)} % Abweichung)`;
+      return null;
+    }
+
+    const roh = await antwortBild
       .resize(breite, hoehe, { fit: 'fill' })
       .removeAlpha()
       .raw()
