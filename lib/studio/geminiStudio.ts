@@ -230,6 +230,21 @@ const anweisung = (firma?: string | null, schild: SchildModus = 'name') =>
   + 'Put the car into the showroom shown in image 2.\n\n'
 
   /*
+   * Wie gross das Auto im Raum steht.
+   *
+   * In der langen Anweisung stand bis zum 30.11.2026 eine Zahl dafuer.
+   * Beim Kuerzen ist sie mit rausgeflogen, und seitdem waehlt das
+   * Modell die Groesse selbst. Am 02.12.2026 fuellte die E-Klasse den
+   * Raum fast vollstaendig aus: Decke knapp ueber dem Dach, Rueckwand
+   * direkt hinter dem Heck. Das sieht nicht nach Ausstellungsraum aus,
+   * sondern nach einer Kiste, in die jemand ein Auto gestellt hat.
+   *
+   * Ein Modell haelt sich eher an "etwa zwei Drittel der Bildbreite"
+   * als an "nicht zu gross" -- darum stehen hier Zahlen.
+   */
+  + 'The room is a large hall and the camera stands well back. The car must take up about two thirds of the image width, not more. Leave clear space above the roof -- at least the height of one wheel between the roof and the ceiling -- and leave floor visible in front of the car and behind it. The car must not touch any wall, the ceiling or the edge of the picture.\n\n'
+
+  /*
    * Der Satz gegen das Neuzeichnen.
    *
    * Am 02.12.2026 kam das erste echte Haendlerfoto: eine dunkelblaue
