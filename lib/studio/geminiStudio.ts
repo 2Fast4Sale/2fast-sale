@@ -357,10 +357,47 @@ async function fahrzeugAusschnitt(bild: Buffer): Promise<Buffer | null> {
     .jpeg({ quality: 92 }).toBuffer();
 }
 
-async function fahrzeugAehnlichkeit(a: Buffer, b: Buffer): Promise<number | null> {
+/**
+ * Vergleicht Foto und Ergebnis -- und prueft dabei, ob das Fahrzeug
+ * gespiegelt wurde.
+ *
+ * ── Warum die Spiegelpruefung ──────────────────────────────────────
+ *
+ * Gemini zeichnet das Auto neu, statt es freizustellen, und waehlt
+ * dabei manchmal die andere Seite. Am Haendlerfoto vom 02.12.2026
+ * (E-Klasse, von vorne RECHTS fotografiert) kam in zwei von fuenf
+ * Laeufen ein Wagen von vorne LINKS zurueck -- einmal sogar, nachdem
+ * drei Saetze in der Anweisung genau das verboten hatten.
+ *
+ * Ein gespiegeltes Auto ist kein Schoenheitsfehler: Der Kratzer sitzt
+ * dann auf der falschen Seite, die Beifahrertuer ist die Fahrertuer,
+ * und der Haendler haftet fuer das Bild.
+ *
+ * Die Pruefung ist einfacher als sie klingt: Das Ergebnis wird einmal
+ * mit dem Fahrzeugausschnitt des Fotos verglichen und einmal mit
+ * dessen Spiegelbild. Gewinnt das Spiegelbild deutlich, wurde
+ * gespiegelt. Das ist eine viel leichtere Frage als "ist das dasselbe
+ * Auto" -- es ist dieselbe Aufnahme, nur seitenverkehrt.
+ *
+ * Der Ausschnitt wird je Bild nur EINMAL gesucht; das Fahrzeugmodell
+ * braucht rund sieben Sekunden je Aufruf.
+ */
+export interface FahrzeugVergleich {
+  /** Aehnlichkeit in der richtigen Richtung. */
+  aehnlich: number;
+  /** Aehnlichkeit, wenn man das Foto spiegelt. */
+  gespiegelt: number;
+}
+
+export async function fahrzeugVergleich(a: Buffer, b: Buffer): Promise<FahrzeugVergleich | null> {
   const [ca, cb] = await Promise.all([fahrzeugAusschnitt(a), fahrzeugAusschnitt(b)]);
   if (!ca || !cb) return null;
-  return aehnlichkeit(ca, cb);
+  const caGespiegelt = await sharp(ca).flop().jpeg({ quality: 92 }).toBuffer();
+  const [gerade, verkehrt] = await Promise.all([
+    aehnlichkeit(ca, cb),
+    aehnlichkeit(caGespiegelt, cb),
+  ]);
+  return { aehnlich: gerade, gespiegelt: verkehrt };
 }
 
 export interface StudioErgebnis {
@@ -544,7 +581,8 @@ export async function studioBildMitGemini(
       return null;
     }
 
-    const nurAuto = await fahrzeugAehnlichkeit(foto, bild);
+    const vergleich = await fahrzeugVergleich(foto, bild);
+    const nurAuto = vergleich ? vergleich.aehnlich : null;
     const aehnlich = nurAuto ?? await aehnlichkeit(foto, bild);
     console.info('[gemini-studio] Vergleich',
       nurAuto === null ? 'ganzes Bild (Fahrzeugmodell lieferte nichts)' : 'nur Fahrzeug');
