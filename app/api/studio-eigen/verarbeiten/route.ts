@@ -284,7 +284,31 @@ export async function POST(req: NextRequest) {
      * 'malen' bleibt ueber STUDIO_GEMINI_WEG=malen erreichbar, damit
      * sich die beiden Wege weiter vergleichen lassen.
      */
-    const geminiMalt = geminiWeg && (process.env.STUDIO_GEMINI_WEG || 'maske') === 'malen';
+    /*
+     * ── Zurueck auf 'malen' am Abend des 04.12.2026 ────────────────
+     *
+     * "schritt 2 gehoert ganz alleine gemini" -- und auf die
+     * Rueckfrage, wie sich das mit "es darf nicht neu gemalt werden"
+     * vertraegt: "gemini macht alles aber malt nix neu nix neues
+     * erfinden."
+     *
+     * Damit ist die Entscheidung klar und sie kennt den Einwand. Der
+     * Einwand bleibt trotzdem richtig und steht hier, damit er nicht
+     * verlorengeht: Acht Laeufe mit demselben Foto und derselben
+     * Anweisung ergaben in etwa jedem dritten Lauf ein gespiegeltes,
+     * gestrecktes oder nachtraeglich verschmutztes Fahrzeug. Vier
+     * automatische Pruefungen sollten die schlechten Laeufe finden
+     * (Spiegelbildvergleich, lesendes Modell, Fahrzeugform, die
+     * Anweisung selbst) -- alle vier sind gemessen worden und keine
+     * trennt die Gruppen.
+     *
+     * Die Anweisung in geminiStudio.ts ist damit die einzige
+     * Sicherung. Ihr erster Satz ist jetzt Fabians Satz.
+     *
+     * Der Maskenweg bleibt vollstaendig erhalten und ist ueber
+     * STUDIO_GEMINI_WEG=maske erreichbar.
+     */
+    const geminiMalt = geminiWeg && (process.env.STUDIO_GEMINI_WEG || 'malen') !== 'maske';
 
     /*
      * Das Kennzeichen deckt IMMER der eigene Code ab.

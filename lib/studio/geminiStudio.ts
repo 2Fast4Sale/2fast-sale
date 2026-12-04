@@ -225,7 +225,23 @@ const anweisung = (firma?: string | null, schild: SchildModus = 'name') =>
    * Darum steht jetzt die Regel vor der Liste: Das Auto selbst wird
    * NICHT angefasst. Geaendert wird nur, was um das Auto herum ist.
    */
-  'Do not change the car itself in any way. Leave it exactly as it is in image 1: same paint, same dirt, same wear, same parts, same number plate or no number plate at all. You are only allowed to change what is AROUND the car -- the background, the ground and the light. If something about the car looks worn, dirty or damaged, that is how the car is, and it stays. Add nothing to the car that is not in image 1. '
+  /*
+   * Fabian am 04.12.2026, woertlich: "gemini macht alles aber malt nix
+   * neu nix neues erfinden."
+   *
+   * Dieser Satz steht ganz vorn, weil er die Bedingung ist, unter der
+   * dieser Weg ueberhaupt wieder laeuft. Gemessen wurde an acht
+   * Laeufen mit demselben Foto, dass das Modell sich nicht immer
+   * daran haelt: etwa jedes dritte Bild gespiegelt, gestreckt, Rost
+   * erfunden oder Wasserflecken wegpoliert. Vier automatische
+   * Pruefungen, die die schlechten Laeufe finden sollten, sind
+   * gemessen worden und alle vier haben die Gruppen nicht getrennt.
+   *
+   * Die Anweisung ist damit die einzige Sicherung, die es gibt. Jeder
+   * Satz darunter ist ein Fehler, der einmal passiert ist.
+   */
+  'Do not paint the car again and do not invent anything that is not in image 1. '
+  + 'Do not change the car itself in any way. Leave it exactly as it is in image 1: same paint, same dirt, same wear, same parts, same number plate or no number plate at all. You are only allowed to change what is AROUND the car -- the background, the ground and the light. If something about the car looks worn, dirty or damaged, that is how the car is, and it stays. Add nothing to the car that is not in image 1. '
   + 'Leave every scratch, scuff, dent, stone chip, rust spot, kerbed rim, sticker, dirt and dirty patch on this car exactly as it is in image 1. '
   + 'Put the car into the showroom shown in image 2.\n\n'
 
