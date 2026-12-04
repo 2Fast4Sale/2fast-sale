@@ -162,6 +162,14 @@ interface Photo {
    * irreführende Angabe. Deshalb steht die Liste am Foto und nicht nur
    * im Serverlog: Der Händler kennt sein Auto und entscheidet.
    */
+  /**
+   * Was an dem HOCHGELADENEN Foto nicht stimmt.
+   *
+   * Seit das Fahrzeug ausgeschnitten statt neu gemalt wird, entscheidet
+   * das Eingangsfoto ueber das Ergebnis: Was darin fehlt, fehlt auch im
+   * Studiobild. Der Befund kommt aus lib/studio/eingangPruefen.ts.
+   */
+  eingangMaengel?: { code: string; was: string; tun: string; gewicht: 'schwer' | 'leicht' }[];
   maengelWeg?: string[];
   /** Was die Prüfung im Originalfoto überhaupt gefunden hat — für die Quittung. */
   maengelGesehen?: string[];
@@ -868,6 +876,7 @@ function Step2Inner() {
         : 'eigen' + (data.verfeinertGrund ? ' · ' + String(data.verfeinertGrund).slice(0, 40) : '');
       setPhotos(p => p.map(x => x.id === photo.id
         ? { ...x, processed: result, processing: false, wegText: weg,
+            eingangMaengel: Array.isArray(data.eingangMaengel) ? data.eingangMaengel as Photo['eingangMaengel'] : [],
             maengelWeg: Array.isArray(data.maengelWeg) ? data.maengelWeg as string[] : [],
             maengelGesehen: Array.isArray(data.maengelGesehen) ? data.maengelGesehen as string[] : [],
             maengelNeu: Array.isArray(data.maengelNeu) ? data.maengelNeu as string[] : [],
@@ -1736,6 +1745,31 @@ function Step2Inner() {
                     >
                       <AlertCircle size={10} />
                       {p.maengelNeu.length === 1 ? 'Dazugemalt: ' + p.maengelNeu[0] : p.maengelNeu.length + ' Dinge dazugemalt'}
+                    </div>
+                  )}
+
+                  {/*
+                    * Befund zum Eingangsfoto.
+                    *
+                    * Unten links, damit er nicht mit den Mängeln oben
+                    * rechts kollidiert. Gelb statt rot: Das Bild ist
+                    * fertig und nutzbar, es wäre nur besser geworden.
+                    *
+                    * Der Satz sagt, was zu TUN ist, nicht nur was falsch
+                    * ist. "Hochkant aufgenommen" hilft niemandem;
+                    * "Handy quer halten" schon.
+                    */}
+                  {p.eingangMaengel && p.eingangMaengel.length > 0 && !p.processing && (
+                    <div
+                      title={p.eingangMaengel.map((m) => m.was + ' ' + m.tun).join('\n')}
+                      style={{ position: 'absolute', bottom: '7px', left: '7px', maxWidth: '88%',
+                        background: '#b45309', color: '#fff', fontSize: '10px', fontWeight: '700',
+                        padding: '3px 7px', borderRadius: '6px', lineHeight: 1.3,
+                        display: 'flex', alignItems: 'center', gap: '4px' }}
+                    >
+                      <AlertCircle size={10} />
+                      {p.eingangMaengel[0].tun}
+                      {p.eingangMaengel.length > 1 ? ' (+' + (p.eingangMaengel.length - 1) + ')' : ''}
                     </div>
                   )}
 

@@ -9,6 +9,7 @@ import { ersetzeKennzeichen, ersetzeKennzeichenImKasten, istEchtesKennzeichen, t
 import { kennzeichenAufServerFinden, fahrzeugKastenFinden } from '../../../../lib/studio/kennzeichenModell';
 import { freistellGuete } from '../../../../lib/studio/freistellGuete';
 import { freistellenMitGemini, freistellGrund } from '../../../../lib/studio/geminiFreisteller';
+import { formatPruefen, type Eingangsbefund } from '../../../../lib/studio/eingangPruefen';
 import { studioBildMitGemini, studioVerfeinernMitGemini, letzterGrund, GENUTZTES_MODELL, anteilGeaendertImKasten, ECHTE_BREITE } from '../../../../lib/studio/geminiStudio';
 import { maengelVergleichen } from '../../../../lib/studio/maengelPruefen';
 
@@ -174,6 +175,34 @@ export async function POST(req: NextRequest) {
     }
 
     /*
+     * ── Eingangspruefung, Stufe 1: das Format ─────────────────────
+     *
+     * Hier, und nicht spaeter: Vor dieser Zeile ist noch kein Cent
+     * ausgegeben. Seit das Fahrzeug nicht mehr neu gemalt, sondern aus
+     * dem Foto ausgeschnitten wird, entscheidet das Eingangsfoto ueber
+     * das Ergebnis -- was darin fehlt, fehlt auch im Studiobild.
+     *
+     * Der Befund wird mitgeschickt, nicht durchgesetzt. Das Bild laeuft
+     * weiter. Begruendung steht in lib/studio/eingangPruefen.ts.
+     *
+     * Gemessen an 81 echten Fotos: 5 beanstandet, alle fuenf
+     * tatsaechlich hochkant (scripts/eingang-probe.ts).
+     */
+    let eingang: Eingangsbefund = { maengel: [], tauglich: true };
+    if (roh.length > 0) {
+      try {
+        const em = await sharp(roh).metadata();
+        eingang = formatPruefen(em.width ?? 0, em.height ?? 0);
+        if (!eingang.tauglich) {
+          console.info('[verarbeiten] Eingangsfoto beanstandet: '
+            + eingang.maengel.map((m) => m.code).join(', '));
+        }
+      } catch {
+        /* Ohne Masse keine Pruefung -- lieber keine als eine falsche. */
+      }
+    }
+
+    /*
      * Kennzeichen ersetzen — VOR allem anderen.
      *
      * Ein Kennzeichen ist ein personenbezogenes Datum des Halters. Wer
@@ -227,10 +256,34 @@ export async function POST(req: NextRequest) {
      *
      * Fabian hat am 19.10.2026 entschieden: In Schritt 2 macht Gemini
      * alles allein. Der Einwand — das Fahrzeug ist danach eine
-     * Nachzeichnung — stand dabei auf dem Tisch; es bleibt bei 'malen'.
-     * 'maske' ist nur noch zum Vergleichen da (STUDIO_GEMINI_WEG=maske).
+     * Nachzeichnung — stand dabei auf dem Tisch; es blieb bei 'malen'.
+     *
+     * ── Umgedreht am 04.12.2026 ────────────────────────────────────
+     *
+     * "es darf nicht neu gemalt werden."
+     *
+     * Vorausgegangen sind acht Laeufe mit demselben Foto und derselben
+     * Anweisung (dunkelblaue E-Klasse, erstes echtes Haendlerfoto).
+     * Ergebnis: in etwa jedem dritten Lauf gespiegelt, zur Limousine
+     * gestreckt, Rost erfunden oder Wasserflecken wegpoliert. Vier
+     * automatische Pruefungen sollten die schlechten Laeufe
+     * aussortieren -- die Anweisung selbst, der Spiegelbildvergleich,
+     * ein lesendes Modell und die Fahrzeugform. Alle vier sind
+     * gemessen worden und alle vier haben die Gruppen nicht getrennt
+     * (scripts/spiegel-probe.ts, seite-probe.ts, form-probe.ts).
+     *
+     * Ein Weg, bei dem jedes dritte Bild falsch ist und sich nicht
+     * erkennen laesst, welches, ist bei 7,50 Euro je Inserat und
+     * Haftung beim Haendler nicht zu halten. Deshalb steht hier jetzt
+     * 'maske': Gemini bekommt weiter das Originalfoto und sagt, welche
+     * Bildpunkte zum Fahrzeug gehoeren -- die Farbe kommt Punkt fuer
+     * Punkt aus der Datei des Haendlers. Das Auto kann so nicht
+     * gespiegelt werden und keinen Mangel verlieren.
+     *
+     * 'malen' bleibt ueber STUDIO_GEMINI_WEG=malen erreichbar, damit
+     * sich die beiden Wege weiter vergleichen lassen.
      */
-    const geminiMalt = geminiWeg && (process.env.STUDIO_GEMINI_WEG || 'malen') !== 'maske';
+    const geminiMalt = geminiWeg && (process.env.STUDIO_GEMINI_WEG || 'maske') === 'malen';
 
     /*
      * Das Kennzeichen deckt IMMER der eigene Code ab.
@@ -474,6 +527,7 @@ export async function POST(req: NextRequest) {
             maengelGesehen,
             maengelNeu,
             result: `data:image/jpeg;base64,${fertig.toString('base64')}`,
+            eingangMaengel: eingang.maengel,
             kennzeichenErsetzt: true,
             kennzeichenQuelle: schildQuelle,
             gemini: true,
@@ -906,6 +960,12 @@ export async function POST(req: NextRequest) {
       kennzeichenErsetzt,
       kennzeichenQuelle,
       eigenbau: true,
+      /*
+       * Befund zum Eingangsfoto. Leer, wenn nichts zu beanstanden war.
+       * Das Bild ist trotzdem fertig -- der Haendler entscheidet, ob
+       * er neu fotografiert.
+       */
+      eingangMaengel: eingang.maengel,
       /* false: Gemini lief nicht oder wurde verworfen. Sonst die Aehnlichkeit. */
       verfeinert,
       /* Warum nicht verfeinert wurde — fuer die Fehlersuche im Browser. */
