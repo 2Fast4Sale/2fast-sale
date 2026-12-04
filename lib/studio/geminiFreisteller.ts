@@ -79,15 +79,42 @@ export const freistellGrund = () => letzterGrund;
  * unten. Ein Satz wie "make the car look clean" waere deshalb nicht
  * nur falsch, er haette auch gar keine Wirkung.
  */
-const STANDARD_ANWEISUNG =
+const STANDARD_ANWEISUNG = (breite: number, hoehe: number) =>
   'This is a photograph of one car, taken by a car dealer. I need a precise cut-out mask of that car, nothing else.\n\n'
 
-  + 'Return the image again with exactly the same dimensions, the same framing and the same orientation as the image I gave you. '
+  /*
+   * Die echten Masze in die Anweisung, nicht nur "same dimensions".
+   *
+   * Am 03.12.2026 kam am Haendlerfoto (hochkant 1500x2000) eine
+   * querformatige Antwort zurueck. Die Maske sass danach an der
+   * falschen Stelle und hat das Fahrzeug rechts mit einer geraden
+   * senkrechten Kante abgeschnitten -- die halbe Front fehlte. Die
+   * Formatpruefung weiter unten faengt das ab, aber dann ist das Bild
+   * schon bezahlt und das Foto faellt durch.
+   *
+   * "Exactly the same dimensions" hat offenbar nicht gereicht. Zahlen
+   * sind schwerer zu uebersehen als ein Wort.
+   */
+  + 'The image I am giving you is ' + breite + ' pixels wide and ' + hoehe + ' pixels high. '
+  + 'Return an image that is also exactly ' + breite + ' by ' + hoehe + ' pixels, '
+  + (hoehe > breite ? 'in portrait orientation, taller than it is wide. ' : 'in landscape orientation, wider than it is tall. ')
   + 'Do not move the car, do not scale it, do not rotate it, do not crop the image and do not change its aspect ratio: every pixel of the car must stay at exactly the same position as in the image I gave you.\n\n'
 
   + 'In that returned image:\n'
   + 'Every pixel that belongs to the car keeps its original colour, completely unchanged. Do not repaint, relight, sharpen, smooth, clean or improve the car in any way. Leave its scratches, dents, dirt, dust, rust, stickers and reflections exactly as they are.\n'
   + 'Every pixel that does not belong to the car is replaced by pure magenta, RGB 255 0 255, a flat even colour with no shading, no gradient and no texture.\n\n'
+
+  /*
+   * Was aus dieser Antwort wirklich gelesen wird.
+   *
+   * Nur die Maske -- welche Bildpunkte magenta sind und welche nicht.
+   * Die Farbe des Fahrzeugs kommt Punkt fuer Punkt aus der Datei des
+   * Haendlers (siehe weiter unten: die Antwort wird zu einem
+   * Alphakanal, nicht zu einem Bild). Dem Modell zu sagen, worauf es
+   * ankommt, nimmt ihm die Arbeit ab, die ohnehin verworfen wird --
+   * und lenkt sie auf die Kante, auf die es ankommt.
+   */
+  + 'Only the shape matters to me. The colours in your answer are thrown away; the car in the finished picture is taken pixel by pixel from the photograph I gave you, and your answer is used only to decide where the car ends and the background begins. So do not spend any effort on making the car look good, and do not change it. Spend it all on the outline.\n\n'
 
   + 'What belongs to the car: the body, the glass including everything seen through it, the wheels and tyres, the wing mirrors and their arms, the roof aerial however thin, roof rails, roof boxes, spoilers, mud flaps, side steps, wiper arms, the number plate and its frame, the tow bar with its ball head, and the exhaust tips.\n'
   + 'What does not belong to the car: the ground under the tyres, the shadow the car casts, kerbs, drain covers, painted parking lines, grass, gravel, soil, snow, puddles, fences, hedges, trees, walls, buildings, other cars, bicycles, people, animals, bins, cones, signs, poles, cables and the sky.\n\n'
@@ -106,10 +133,15 @@ const STANDARD_ANWEISUNG =
  * als Anweisung -- sonst reicht ein versehentlich geleertes Feld in
  * Vercel, und jedes Foto kommt ohne Freistellung zurueck.
  */
-export const ANWEISUNG =
-  (process.env.GEMINI_FREISTELL_ANWEISUNG || '').trim().length > 0
-    ? (process.env.GEMINI_FREISTELL_ANWEISUNG as string).replace(/\\n/g, '\n')
-    : STANDARD_ANWEISUNG;
+export function anweisung(breite: number, hoehe: number): string {
+  const eigen = (process.env.GEMINI_FREISTELL_ANWEISUNG || '').trim();
+  if (eigen.length === 0) return STANDARD_ANWEISUNG(breite, hoehe);
+  /* Im eigenen Text koennen {breite} und {hoehe} stehen; sonst wird er
+     unveraendert genommen. */
+  return eigen.replace(/\\n/g, '\n')
+    .replace(/\{breite\}/g, String(breite))
+    .replace(/\{hoehe\}/g, String(hoehe));
+}
 
 function mitZeitlimit<T>(p: Promise<T>, ms: number): Promise<T | null> {
   return Promise.race([p, new Promise<null>((ok) => setTimeout(() => ok(null), ms))]);
@@ -140,6 +172,16 @@ export async function freistellenMitGemini(
      * kommt spaeter aus dem Original, nicht hieraus.
      */
     const klein = await sharp(foto).resize(1536, 1536, { fit: 'inside' }).jpeg({ quality: 92 }).toBuffer();
+    /*
+     * Die Masze fuer die Anweisung kommen von der VERKLEINERTEN
+     * Fassung, nicht vom Original -- genau die bekommt das Modell zu
+     * sehen. Mit den Originalmaszen stuende in der Anweisung
+     * "1500x2000", waehrend tatsaechlich 1152x1536 ankommen; dann ist
+     * die Zahl keine Hilfe mehr, sondern ein Widerspruch.
+     */
+    const km = await sharp(klein).metadata();
+    const hochBreite = km.width ?? breite;
+    const hochHoehe = km.height ?? hoehe;
 
     const antwort = await mitZeitlimit(fetch(
       `https://generativelanguage.googleapis.com/v1beta/models/${MODELL}:generateContent`,
@@ -149,7 +191,7 @@ export async function freistellenMitGemini(
         body: JSON.stringify({
           contents: [{
             parts: [
-              { text: ANWEISUNG },
+              { text: anweisung(hochBreite, hochHoehe) },
               { inline_data: { mime_type: 'image/jpeg', data: klein.toString('base64') } },
             ],
           }],
