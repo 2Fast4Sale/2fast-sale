@@ -116,6 +116,26 @@ const STANDARD_ANWEISUNG = (breite: number, hoehe: number) =>
    */
   + 'The image is ' + breite + ' by ' + hoehe + ' pixels. Return an image of exactly the same size and the same framing: every pixel of the car must stay where it is.\n\n'
   + 'Keep every pixel of the car in its original colour. Replace every pixel that is not the car with pure magenta, RGB 255 0 255, flat and even. The magenta is how I read where the car ends, so it must be exact: no magenta on the paint, and no ring of old background left around the car. Magenta also between the wheel spokes, under the mirrors, between tyre and wheel arch, and for the shadow on the ground.\n\n'
+  /*
+   * ── Diese zwei Saetze waren schon einmal weg ─────────────────────
+   *
+   * Am 04.12.2026 vormittags geloescht ("loesch alles und schreib das
+   * rein"), am selben Abend zurueckgeholt, weil im Ergebnis genau das
+   * wieder auftauchte, wogegen sie geschrieben worden waren:
+   *
+   *   Seat Ibiza, schwarz, Foto bei Sonnenuntergang
+   *     -> orangener Saum entlang der Dachkante. Das ist der Himmel
+   *        aus dem Originalfoto, den die Maske stehen liess.
+   *   Seat Ibiza, Stahlfelge vorne
+   *     -> Felge und Reifen unten angefressen, Loecher im Gummi.
+   *
+   * Sie sagen nichts darueber, wie das Auto aussehen soll -- nur, wo
+   * es aufhoert. Das ist der einzige Teil der Antwort, der ueberhaupt
+   * gelesen wird.
+   */
+  + 'Be exact where this usually goes wrong: fill the gaps between the spokes of the wheels with magenta, the hollow underneath the wing mirrors, the gap between tyre and wheel arch, and the dark area under the bumpers down to the ground. Keep the whole tyre, including the bottom of it.\n\n'
+  + 'Follow the true outline of the body closely: no magenta biting into the paint, and no ring, fringe or halo of the old background left around the car, not even one pixel wide. Watch the roof line and the window frames in particular -- a bright sky behind a dark car leaves a coloured edge there.\n\n'
+
   + 'Return exactly one image, nothing else.';
 
 /*
