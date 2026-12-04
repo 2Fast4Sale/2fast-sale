@@ -414,6 +414,14 @@ export interface Bodenkontakt {
   /** Die beiden Radaufstandspunkte, links und rechts. */
   radA: number;
   radB: number;
+  /**
+   * Die Standlinie zwischen den Raedern ist zu steil, um echt zu sein.
+   *
+   * Dann gibt es keine brauchbare Gerade, und der Schatten folgt
+   * stattdessen der Unterkante der Freistellung Spalte fuer Spalte.
+   * Siehe die Begruendung weiter unten bei der Steigungspruefung.
+   */
+  steil: boolean;
 }
 
 /**
@@ -544,14 +552,32 @@ export async function radaufstand(
    * dann lieber waagerecht durch den tieferen der beiden, das sieht
    * schlimmstenfalls langweilig aus statt falsch.
    */
+  /*
+   * Hier stand bis zum 04.12.2026: beide Punkte auf die Hoehe des
+   * TIEFEREN setzen, also eine waagerechte Linie durch das vordere Rad.
+   * Die Begruendung war "schlimmstenfalls langweilig statt falsch".
+   *
+   * Am ersten echten Haendlerfoto (dunkelblaue E-Klasse, Hochformat,
+   * Kamera tief und dicht davor) war es nicht langweilig, sondern der
+   * sichtbarste Fehler im ganzen Bild. Gemessen an der Freistellung:
+   * Vorderrad bei y=970, hinteres Rad bei y=630, Abstand 340 Pixel --
+   * Steigung rund 1,0. Die Pruefung griff, legte die Standlinie
+   * waagerecht auf 970, und damit lag der Schatten unter dem HECK
+   * dreihundert Pixel unter dem Auto. Dazu zwei Reifenkerne auf
+   * derselben Linie: zwei schwarze Klumpen neben dem Wagen, der
+   * darueber schwebte.
+   *
+   * Eine Gerade gibt es in so einem Foto nicht, weil die Kamera zu
+   * dicht dran stand -- die Unterkante faellt nach vorn nicht linear,
+   * sondern perspektivisch. Statt eine falsche Gerade zu erfinden,
+   * wird das hier gemeldet: Der Schatten folgt dann der Unterkante der
+   * Freistellung Spalte fuer Spalte. Die liegt immer am Fahrzeug, also
+   * kann der Wagen nicht schweben.
+   */
   const steigung = Math.abs(unten[radB] - unten[radA]) / Math.max(1, Math.abs(radB - radA));
-  if (steigung > 0.36) {
-    const tiefer = unten[radA] >= unten[radB] ? unten[radA] : unten[radB];
-    unten[radA] = tiefer;
-    unten[radB] = tiefer;
-  }
+  const steil = steigung > 0.36;
 
-  return { unten, xVon, xBis, radA, radB };
+  return { unten, xVon, xBis, radA, radB, steil };
 }
 
 /**
@@ -593,7 +619,32 @@ async function bodenschattenBild(
 
   const kontakt = await radaufstand(fahrzeug, fBreite, fHoehe);
   if (!kontakt) return null;
-  const { unten, xVon, xBis, radA, radB } = kontakt;
+  const { unten, xVon, xBis, radA, radB, steil } = kontakt;
+
+  /*
+   * Unterkante je Spalte, geglaettet -- nur fuer den Fall `steil`.
+   *
+   * Roh ist die Unterkante loechrig: Zwischen Vorderrad und Stossstange
+   * klafft im Foto eine Luecke, dort liegt `unten` dreihundert Pixel
+   * weiter oben. Ein Schatten, der dieser Kante folgt, haette genau
+   * dort eine Zacke nach oben, mitten im Bild.
+   *
+   * Deshalb je Spalte das MAXIMUM ueber ein Fenster von sechs Prozent
+   * der Fahrzeugbreite: Loecher werden vom tieferen Nachbarn
+   * aufgefuellt, die Linie kann nur fallen oder gleich bleiben, nie
+   * nach oben springen.
+   */
+  const untenGlatt = new Int32Array(fBreite).fill(-1);
+  if (steil) {
+    const fenster = Math.max(4, Math.round((xBis - xVon) * 0.06));
+    for (let x = xVon; x <= xBis; x++) {
+      let tief = -1;
+      for (let i = Math.max(xVon, x - fenster); i <= Math.min(xBis, x + fenster); i++) {
+        if (unten[i] > tief) tief = unten[i];
+      }
+      untenGlatt[x] = tief;
+    }
+  }
 
   // Standlinie im fertigen Bild.
   const ax = fahrzeugX + radA, ay = fahrzeugY + unten[radA];
@@ -685,7 +736,16 @@ async function bodenschattenBild(
      * Schatten knapp unter der Karosserie.
      */
     let s = standY(x);
-    if (x < radLinks || x > radRechts) {
+    /*
+     * Zu steile Standlinie: der Unterkante folgen statt einer Geraden.
+     * Siehe radaufstand(). Der kleine Versatz nach unten setzt den
+     * Schatten knapp unter die Karosserie statt genau auf ihre Kante.
+     */
+    if (steil) {
+      const spalte = Math.max(xVon, Math.min(xBis, x - fahrzeugX));
+      const tief = untenGlatt[spalte];
+      if (tief >= 0) s = fahrzeugY + tief + fHoehe * 0.012;
+    } else if (x < radLinks || x > radRechts) {
       /*
        * Im seitlichen Auslauf hinter dem Fahrzeugende gibt es keine
        * Karosserie mehr — dort gilt die Hoehe der letzten Spalte. Ohne das
