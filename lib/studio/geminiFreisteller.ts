@@ -90,6 +90,24 @@ const STANDARD_ANWEISUNG = (breite: number, hoehe: number) =>
   'Do not repaint the car. Cut the background away cleanly and realistically, and put the car into this background so that it looks as if it is really standing in there. Dirt, scratches and so on stay on the car. Do not invent anything new.\n\n'
 
   /*
+   * Fabian am 04.12.2026: "wenn nicht das ganze auto gesehen wird pass
+   * den hintergrund an."
+   *
+   * Woertlich uebernommen. Was dabei wirklich passiert, macht aber
+   * nicht dieses Modell, sondern eigener Code: nahaufnahmePruefen() in
+   * lib/studio/nahaufnahme.ts zaehlt den Flaechenanteil des Fahrzeugs
+   * und die beruehrten Bildraender, und bei einer Nahaufnahme wird der
+   * Raum nur hinter das Fahrzeug gelegt -- ohne zu skalieren, zu
+   * verschieben oder einen Schatten zu rechnen. Am Seat-Foto gemessen:
+   * 57,7 Prozent Flaeche, 2 Raender.
+   *
+   * Der Satz hier schadet nicht und kann dem Modell helfen, die Kante
+   * bei einem angeschnittenen Fahrzeug sauber zu ziehen statt das
+   * fehlende Stueck zu erfinden.
+   */
+  + 'If the whole car is not visible, adapt the background.\n\n'
+
+  /*
    * Die beiden Saetze darunter stehen NICHT im Text oben, und sie
    * haben einen anderen Grund: Der Code liest aus der Antwort nicht
    * das Bild, sondern nur, WO magenta ist. Ohne die Magenta-Zeile kam
