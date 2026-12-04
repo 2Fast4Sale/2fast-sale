@@ -999,6 +999,22 @@ export async function POST(req: NextRequest) {
       verfeinert,
       /* Warum nicht verfeinert wurde — fuer die Fehlersuche im Browser. */
       verfeinertGrund: verfeinert === false ? (letzterGrund || 'Gemini aus') : '',
+      /*
+       * ── Wer hat freigestellt? ────────────────────────────────────
+       *
+       * Das muss getrennt stehen. Der Aufkleber unter dem Foto hat am
+       * 04.12.2026 "eigen · Gemini aus" gezeigt, OBWOHL Gemini die
+       * Freistellung gemacht hatte -- `verfeinert` beschreibt naemlich
+       * das Nachbessern des fertigen Bildes, einen ganz anderen
+       * Schritt, der nur mit STUDIO_WEG=gemini laeuft.
+       *
+       * Fabian hat daraus geschlossen, Gemini sei abgeschaltet. Genau
+       * so entstehen falsche Schluesse: nicht aus fehlenden Angaben,
+       * sondern aus Angaben, die etwas anderes messen, als ihr Name
+       * sagt.
+       */
+      freisteller: geminiFrei ? 'gemini' : (vorab ? 'browser' : 'eigen'),
+      freistellerGrund: geminiFrei ? '' : (geminiWeg ? freistellGrund() : 'Gemini aus'),
       /* Welches Bildmodell gefragt wurde — sonst raet man, ob das grosse oder das kleine lief. */
       modell: GENUTZTES_MODELL,
       /* Anteil wirklich geaenderter Bildpunkte in Prozent. */

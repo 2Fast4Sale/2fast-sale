@@ -870,7 +870,23 @@ function Step2Inner() {
       const kurz = String(data.modell || '').replace('gemini-3.1-', '').replace('-image', '');
       const weg = data.verfeinert
         ? 'Gemini ' + data.verfeinert + (kurz ? ' · ' + kurz : '') + (data.anweisung ? ' · ' + data.anweisung : '') + ' · ' + (data.geaendert ?? '?') + '% Bild / ' + (data.fahrzeugGeaendert ?? '?') + '% Scheiben'
-        : 'eigen' + (data.verfeinertGrund ? ' · ' + String(data.verfeinertGrund).slice(0, 40) : '');
+        /*
+         * Seit dem 04.12.2026 steht hier zuerst, WER FREIGESTELLT hat.
+         *
+         * Vorher stand „eigen · Gemini aus", obwohl Gemini die
+         * Freistellung gemacht hatte: `verfeinert` beschreibt das
+         * Nachbessern des fertigen Bildes, einen anderen Schritt, der
+         * nur mit STUDIO_WEG=gemini läuft. Der Aufkleber hat damit
+         * etwas anderes gemessen, als sein Text sagte — und genau so
+         * zieht man falsche Schlüsse.
+         *
+         * Jetzt: „Freistellen: Gemini · nicht nachgebessert".
+         */
+        : 'Freistellen: ' + (data.freisteller === 'gemini' ? 'Gemini'
+            : data.freisteller === 'browser' ? 'Browser-Modell' : 'eigener Code')
+          + (data.freistellerGrund ? ' (' + String(data.freistellerGrund).slice(0, 30) + ')' : '')
+          + ' · nicht nachgebessert'
+          + (data.nahaufnahme ? ' · Nahaufnahme' : '');
       setPhotos(p => p.map(x => x.id === photo.id
         ? { ...x, processed: result, processing: false, wegText: weg,
             eingangMaengel: Array.isArray(data.eingangMaengel) ? data.eingangMaengel as Photo['eingangMaengel'] : [],
