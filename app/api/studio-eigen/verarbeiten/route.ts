@@ -308,7 +308,38 @@ export async function POST(req: NextRequest) {
      * Der Maskenweg bleibt vollstaendig erhalten und ist ueber
      * STUDIO_GEMINI_WEG=maske erreichbar.
      */
-    const geminiMalt = geminiWeg && (process.env.STUDIO_GEMINI_WEG || 'malen') !== 'maske';
+    /*
+     * ── Am Abend des 04.12.2026 wieder auf 'maske' ────────────────
+     *
+     * Der Mal-Weg lief ein paar Stunden. In dieser Zeit ist an zwei
+     * Laeufen belegt worden, was er kostet:
+     *
+     *   Seat, Nahaufnahme einer eingedellten Tuer mit Klebeband
+     *     -> zurueck kam eine vollstaendige Seitenansicht eines
+     *        UNBESCHAEDIGTEN Ibiza. Delle weg, Klebeband weg, Front
+     *        und Heck erfunden. Die Maengelpruefung hatte die Delle
+     *        im Original gefunden und meldete danach
+     *        "verschwunden: keine".
+     *   Seat, ganzes Fahrzeug
+     *     -> der fremde VW Golf vom Hof kam mitsamt Kennzeichen in
+     *        die Halle.
+     *
+     * Das ist keine Bildqualitaet mehr, das ist Haftung. Bildliche
+     * Darstellungen zaehlen nach § 5 Abs. 4 UWG wie Textangaben; ein
+     * Foto, das einen dokumentierten Schaden verschwinden laesst, ist
+     * eine irrefuehrende Angabe, und der Haendler haftet. Bei 4,75
+     * Euro Deckungsbeitrag je Inserat steht dem eine Abmahnung
+     * gegenueber.
+     *
+     * Deshalb wieder 'maske': Gemini sagt nur, wo das Fahrzeug
+     * aufhoert, die Farbe kommt Punkt fuer Punkt aus der Datei des
+     * Haendlers. Das Ergebnis sieht schlechter aus. Es kann aber
+     * nichts verschwinden lassen.
+     *
+     * 'malen' bleibt ueber STUDIO_GEMINI_WEG=malen erreichbar, und
+     * die Anweisung dort ist auf dem Stand von heute abend.
+     */
+    const geminiMalt = geminiWeg && (process.env.STUDIO_GEMINI_WEG || 'maske') === 'malen';
 
     /*
      * Das Kennzeichen deckt IMMER der eigene Code ab.
