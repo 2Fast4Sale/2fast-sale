@@ -385,10 +385,8 @@ function Step2Inner() {
    * sieht — deshalb der Schalter und nicht eine Umgebungsvariable,
    * die einen Deploy braucht.
    */
-  const [kurzeAnweisung, setKurzeAnweisung] = useState(false);
-  useEffect(() => {
-    setKurzeAnweisung(localStorage.getItem('anweisung_kurz_v1') === 'ja');
-  }, []);
+  /* `kurzeAnweisung` ist am 04.12.2026 entfallen — siehe den Kommentar
+     an der Stelle, wo der Schalter stand. */
 
   const [istChef, setIstChef] = useState(false);
   useEffect(() => {
@@ -809,7 +807,6 @@ function Step2Inner() {
           raum: raumName,
           firma: kennzeichenModus === 'name' ? (firma || undefined) : undefined,
           kennzeichenModus,
-          kurzeAnweisung,
           hintergrundUrl: customBackgroundUrl || undefined,
           // Die vom Haendler markierte Bodenlinie seines Hallenfotos.
           hallenHorizont: customBackgroundUrl
@@ -1451,28 +1448,18 @@ function Step2Inner() {
                 )}
 
                 {/*
-                  Kurze oder lange Anweisung — nur für den Betreiber.
-                  Ein Händler soll nicht zwischen zwei KI-Texten wählen
-                  müssen; das ist eine Frage, die wir beantworten.
+                  Hier stand ein Schalter „KI-Anweisung: kurz / lang".
+
+                  Er hat seit dem 30.11.2026 nichts mehr getan: Ab da gab
+                  es nur noch eine Fassung der Anweisung, und `kurz` wurde
+                  in geminiStudio.ts ohne Wirkung durchgereicht. Seit dem
+                  04.12.2026 läuft diese Datei überhaupt nicht mehr im
+                  Betrieb — Schritt 2 schneidet aus, statt zu malen.
+
+                  Ein Knopf, der nichts tut, ist schlimmer als kein Knopf:
+                  Man probiert ihn aus, meint einen Unterschied zu sehen,
+                  den es nicht gibt, und zieht daraus Schlüsse.
                 */}
-                {istChef && (
-                  <button
-                    title="Zum Vergleichen: die kurze Anweisung an Gemini (3 Sätze) statt der langen (22.000 Zeichen)"
-                    onClick={() => {
-                      const neu = !kurzeAnweisung;
-                      setKurzeAnweisung(neu);
-                      localStorage.setItem('anweisung_kurz_v1', neu ? 'ja' : 'nein');
-                    }}
-                    style={{
-                      fontSize: '12px', fontWeight: '600', fontFamily: F, cursor: 'pointer',
-                      padding: '5px 10px', borderRadius: '8px',
-                      background: kurzeAnweisung ? G.akzentSchleier : 'transparent',
-                      border: `1px solid ${kurzeAnweisung ? G.akzent : G.linieLeise}`,
-                      color: kurzeAnweisung ? G.akzent : G.leise,
-                    }}>
-                    {kurzeAnweisung ? 'KI-Anweisung: kurz' : 'KI-Anweisung: lang'}
-                  </button>
-                )}
 
                 {/*
                   Kennzeichen: drei Moeglichkeiten, eine Zeile.
