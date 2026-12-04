@@ -51,7 +51,35 @@ export type Bildzaehler = (anzahl: number) => void | Promise<void>;
 let letzterGrund = '';
 export const freistellGrund = () => letzterGrund;
 
-const ANWEISUNG =
+/*
+ * ── Die Anweisung selbst aendern ───────────────────────────────────
+ *
+ * Zwei Wege, beide ohne mich:
+ *
+ *   1. Hier im Text weiter unten. Danach committen und pushen, Vercel
+ *      baut neu. Das ist der Weg, wenn die Aenderung bleiben soll --
+ *      sie steht dann in der Versionsgeschichte und laesst sich
+ *      zurueckdrehen.
+ *
+ *   2. In Vercel unter Settings > Environment Variables eine Variable
+ *      GEMINI_FREISTELL_ANWEISUNG anlegen und den ganzen Text
+ *      hineinschreiben. Dann gilt der statt diesem hier, ohne dass
+ *      eine Zeile Code angefasst wird. Variable loeschen = zurueck auf
+ *      den Text hier. Das ist der Weg zum Ausprobieren.
+ *
+ * Zeilenumbrueche in der Variablen: "\n" schreiben, das wird umgesetzt.
+ *
+ * ── Was die Anweisung NICHT darf ───────────────────────────────────
+ *
+ * Nach einem Fahrzeug fragen, das anders aussieht als im Foto. Dieses
+ * Modell bekommt nur EINE Aufgabe: sagen, welche Bildpunkte zum Auto
+ * gehoeren. Alles andere wird magenta. Die Farbe des Autos kommt
+ * danach Punkt fuer Punkt aus der Datei des Haendlers, nicht aus der
+ * Antwort des Modells -- steht so in freistellenMitGemini() weiter
+ * unten. Ein Satz wie "make the car look clean" waere deshalb nicht
+ * nur falsch, er haette auch gar keine Wirkung.
+ */
+const STANDARD_ANWEISUNG =
   'This is a photograph of one car, taken by a car dealer. I need a precise cut-out mask of that car, nothing else.\n\n'
 
   + 'Return the image again with exactly the same dimensions, the same framing and the same orientation as the image I gave you. '
@@ -70,6 +98,18 @@ const ANWEISUNG =
   + 'If this photograph does not show a car at all — if it shows a person, an interior, a close-up of a wheel or an engine, a document, a screen or anything else — then fill the whole image with magenta and nothing else. Do not try to find something car-shaped in it.\n\n'
 
   + 'Return exactly one image. No text, no border, no second version, no transparent background: the area around the car is filled magenta.';
+
+/*
+ * Der Text, der wirklich an Google geht.
+ *
+ * Eine leere oder nur aus Leerzeichen bestehende Variable zaehlt NICHT
+ * als Anweisung -- sonst reicht ein versehentlich geleertes Feld in
+ * Vercel, und jedes Foto kommt ohne Freistellung zurueck.
+ */
+export const ANWEISUNG =
+  (process.env.GEMINI_FREISTELL_ANWEISUNG || '').trim().length > 0
+    ? (process.env.GEMINI_FREISTELL_ANWEISUNG as string).replace(/\\n/g, '\n')
+    : STANDARD_ANWEISUNG;
 
 function mitZeitlimit<T>(p: Promise<T>, ms: number): Promise<T | null> {
   return Promise.race([p, new Promise<null>((ok) => setTimeout(() => ok(null), ms))]);
