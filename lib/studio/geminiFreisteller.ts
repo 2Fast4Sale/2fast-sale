@@ -80,51 +80,25 @@ export const freistellGrund = () => letzterGrund;
  * nur falsch, er haette auch gar keine Wirkung.
  */
 const STANDARD_ANWEISUNG = (breite: number, hoehe: number) =>
-  'This is a photograph of one car, taken by a car dealer. I need a precise cut-out mask of that car, nothing else.\n\n'
+  /*
+   * Fabians Text, woertlich, am 04.12.2026: "lösch alles und schreib
+   * das rein.. male das auto nicht neu schneide den hintergrund sauber
+   * und realistisch ab und mache den wagen in dieses hintergrund rein
+   * als würde er in echt da drinne stehen dreck kratzer und so weiter
+   * lässt du am auto erfinde nix neues"
+   */
+  'Do not repaint the car. Cut the background away cleanly and realistically, and put the car into this background so that it looks as if it is really standing in there. Dirt, scratches and so on stay on the car. Do not invent anything new.\n\n'
 
   /*
-   * Die echten Masze in die Anweisung, nicht nur "same dimensions".
-   *
-   * Am 03.12.2026 kam am Haendlerfoto (hochkant 1500x2000) eine
-   * querformatige Antwort zurueck. Die Maske sass danach an der
-   * falschen Stelle und hat das Fahrzeug rechts mit einer geraden
-   * senkrechten Kante abgeschnitten -- die halbe Front fehlte. Die
-   * Formatpruefung weiter unten faengt das ab, aber dann ist das Bild
-   * schon bezahlt und das Foto faellt durch.
-   *
-   * "Exactly the same dimensions" hat offenbar nicht gereicht. Zahlen
-   * sind schwerer zu uebersehen als ein Wort.
+   * Die beiden Saetze darunter stehen NICHT im Text oben, und sie
+   * haben einen anderen Grund: Der Code liest aus der Antwort nicht
+   * das Bild, sondern nur, WO magenta ist. Ohne die Magenta-Zeile kam
+   * am 04.12.2026 gemessen "kein Hintergrund erkannt (100 % Fahrzeug)"
+   * zurueck -- Bild bezahlt, nichts verwendbar.
    */
-  + 'The image I am giving you is ' + breite + ' pixels wide and ' + hoehe + ' pixels high. '
-  + 'Return an image that is also exactly ' + breite + ' by ' + hoehe + ' pixels, '
-  + (hoehe > breite ? 'in portrait orientation, taller than it is wide. ' : 'in landscape orientation, wider than it is tall. ')
-  + 'Do not move the car, do not scale it, do not rotate it, do not crop the image and do not change its aspect ratio: every pixel of the car must stay at exactly the same position as in the image I gave you.\n\n'
-
-  + 'In that returned image:\n'
-  + 'Every pixel that belongs to the car keeps its original colour, completely unchanged. Do not repaint, relight, sharpen, smooth, clean or improve the car in any way. Leave its scratches, dents, dirt, dust, rust, stickers and reflections exactly as they are.\n'
-  + 'Every pixel that does not belong to the car is replaced by pure magenta, RGB 255 0 255, a flat even colour with no shading, no gradient and no texture.\n\n'
-
-  /*
-   * Was aus dieser Antwort wirklich gelesen wird.
-   *
-   * Nur die Maske -- welche Bildpunkte magenta sind und welche nicht.
-   * Die Farbe des Fahrzeugs kommt Punkt fuer Punkt aus der Datei des
-   * Haendlers (siehe weiter unten: die Antwort wird zu einem
-   * Alphakanal, nicht zu einem Bild). Dem Modell zu sagen, worauf es
-   * ankommt, nimmt ihm die Arbeit ab, die ohnehin verworfen wird --
-   * und lenkt sie auf die Kante, auf die es ankommt.
-   */
-  + 'Only the shape matters to me. The colours in your answer are thrown away; the car in the finished picture is taken pixel by pixel from the photograph I gave you, and your answer is used only to decide where the car ends and the background begins. So do not spend any effort on making the car look good, and do not change it. Spend it all on the outline.\n\n'
-
-  + 'What belongs to the car: the body, the glass including everything seen through it, the wheels and tyres, the wing mirrors and their arms, the roof aerial however thin, roof rails, roof boxes, spoilers, mud flaps, side steps, wiper arms, the number plate and its frame, the tow bar with its ball head, and the exhaust tips.\n'
-  + 'What does not belong to the car: the ground under the tyres, the shadow the car casts, kerbs, drain covers, painted parking lines, grass, gravel, soil, snow, puddles, fences, hedges, trees, walls, buildings, other cars, bicycles, people, animals, bins, cones, signs, poles, cables and the sky.\n\n'
-
-  + 'Be exact at the places where this usually goes wrong: fill the gaps between the spokes of the wheels with magenta, the gap between a roof rail and the roof, the hollow underneath the wing mirrors, the gap between tyre and wheel arch, and the dark area under the bumpers down to the ground. '
-  + 'Follow the true outline of the body closely: no magenta biting into the paint, and no ring, fringe or halo of the old background left around the car, not even one pixel wide.\n\n'
-
-  + 'If this photograph does not show a car at all — if it shows a person, an interior, a close-up of a wheel or an engine, a document, a screen or anything else — then fill the whole image with magenta and nothing else. Do not try to find something car-shaped in it.\n\n'
-
-  + 'Return exactly one image. No text, no border, no second version, no transparent background: the area around the car is filled magenta.';
+  + 'The image is ' + breite + ' by ' + hoehe + ' pixels. Return an image of exactly the same size and the same framing: every pixel of the car must stay where it is.\n\n'
+  + 'Keep every pixel of the car in its original colour. Replace every pixel that is not the car with pure magenta, RGB 255 0 255, flat and even. The magenta is how I read where the car ends, so it must be exact: no magenta on the paint, and no ring of old background left around the car. Magenta also between the wheel spokes, under the mirrors, between tyre and wheel arch, and for the shadow on the ground.\n\n'
+  + 'Return exactly one image, nothing else.';
 
 /*
  * Der Text, der wirklich an Google geht.
