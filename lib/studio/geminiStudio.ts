@@ -246,6 +246,19 @@ const anweisung = (firma?: string | null, schild: SchildModus = 'name') =>
   + 'Put the car into the showroom shown in image 2.\n\n'
 
   /*
+   * Fremde Fahrzeuge.
+   *
+   * Am 04.12.2026 abends kam der Seat mit dem VW Golf des Nachbarn
+   * zurueck -- der stand im Originalfoto hinter ihm auf dem Hof und
+   * ist mit in die Halle gewandert, Kennzeichen inklusive. Ein fremdes
+   * Kennzeichen im Inserat des Haendlers ist ein personenbezogenes
+   * Datum eines Dritten.
+   *
+   * Nur EIN Fahrzeug kommt in den Raum.
+   */
+  + 'There is exactly one car for sale in image 1 -- the one in the foreground. Any other vehicle in image 1 belongs to the yard, not to the sale: leave every other car, van and trailer out of the new picture completely, together with their number plates. Also leave out people, buildings, fences, signs and the sky.\n\n'
+
+  /*
    * Wie gross das Auto im Raum steht.
    *
    * In der langen Anweisung stand bis zum 30.11.2026 eine Zahl dafuer.
