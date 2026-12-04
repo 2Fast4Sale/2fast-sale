@@ -885,7 +885,13 @@ function Step2Inner() {
         : 'Freistellen: ' + (data.freisteller === 'gemini' ? 'Gemini'
             : data.freisteller === 'browser' ? 'Browser-Modell' : 'eigener Code')
           + (data.freistellerGrund ? ' (' + String(data.freistellerGrund).slice(0, 30) + ')' : '')
-          + ' · nicht nachgebessert'
+          /*
+           * „· nicht nachgebessert" stand hier und ist am 04.12.2026
+           * wieder raus: Fabian will keine Kommentare auf dem Bild, die
+           * sagen, was NICHT passiert ist. Richtig ist das auch — der
+           * Aufkleber soll den gelaufenen Weg nennen, nicht jeden
+           * Schritt aufzählen, der ausgelassen wurde.
+           */
           + (data.nahaufnahme ? ' · Nahaufnahme' : '');
       setPhotos(p => p.map(x => x.id === photo.id
         ? { ...x, processed: result, processing: false, wegText: weg,
