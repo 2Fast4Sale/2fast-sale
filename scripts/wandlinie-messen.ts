@@ -48,3 +48,36 @@ if (bilder.length === 0) { console.error('Aufruf: wandlinie-messen.ts <bild.jpg>
       + '   -- Schaetzung, muss am fertigen Bild geprueft werden');
   }
 })();
+
+/*
+ * ── Was am 04.12.2026 am Referenzbild gemessen wurde ───────────────
+ *
+ * Fabian hat ein Bild von Piranha danebengelegt -- Jaguar F-Type,
+ * derselbe Zweck, derselbe Markt -- und gefragt, ob man den
+ * Unterschied sieht. Man sieht ihn, und er laesst sich beziffern:
+ *
+ *                        Piranha        wir (vorher)
+ *   Fahrzeugbreite       84 %           52 %  (effektiv 40 %)
+ *   Fahrzeughoehe        54 %           50 % Obergrenze
+ *   Unterkante bei       92 %           84 %
+ *
+ * Die Hoehengrenze von 50 Prozent war der eigentliche Fehler: Sie hat
+ * vor der Breite zugeschlagen, und deshalb blieb das Fahrzeug bei 40
+ * Prozent Breite, egal was bei breitenanteil stand. Jetzt 0,78 Breite,
+ * 0,56 Hoehe, 0,10 Bodenabstand.
+ *
+ * Die wichtigste Zahl steht aber woanders -- im Seitenverhaeltnis des
+ * Ausschnitts:
+ *
+ *   Jaguar von Piranha                 1343 x 646  = 2,08
+ *   Mercedes vom Haendlerfoto           510 x 422  = 1,21
+ *
+ * Ein richtig aufgenommenes Foto ergibt einen breiten, flachen
+ * Ausschnitt. Ein Foto aus zwei Metern im Hochformat ergibt einen fast
+ * quadratischen. Ein fast quadratischer Ausschnitt kann das Bild nie
+ * fuellen: Zieht man ihn auf 84 Prozent Breite, stoesst das Dach an
+ * die Decke.
+ *
+ * Das ist kein Einstellungsproblem im Kompositor. Das ist die Kamera,
+ * die zu dicht und zu hoch stand.
+ */

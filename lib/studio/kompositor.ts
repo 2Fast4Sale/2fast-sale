@@ -134,8 +134,32 @@ export const STANDARD: KompositorEinstellungen = {
    * auf den Vorlagen von ClassicBid und Autohero nimmt der Wagen rund die
    * Haelfte der Breite ein.
    */
-  breitenanteil:     0.52,
-  bodenabstand:      0.16,
+  /*
+   * 0,78 statt 0,52, und 0,10 statt 0,16 Bodenabstand.
+   *
+   * Beides gemessen am Referenzbild, das Fabian am 04.12.2026
+   * danebengelegt hat: ein Jaguar F-Type, aufgenommen von Piranha --
+   * dem Anbieter, mit dem wir verglichen werden.
+   *
+   *   Piranha   Fahrzeugbreite 84 % der Bildbreite
+   *             (gemessen bei Schwelle 30 und 40, beide Male 84 %)
+   *             Unterkante bei 92 % der Bildhoehe
+   *   vorher    52 % Breite, Unterkante 84 %
+   *
+   * Die alte Begruendung fuer 0,52 war: Bei 0,60 wirkte ein SUV
+   * groesser als der Raum, und auf Vorlagen von ClassicBid und
+   * Autohero nimmt der Wagen rund die Haelfte der Breite ein. Das
+   * stimmt fuer die -- aber Fabian wird nicht mit ClassicBid
+   * verglichen, sondern mit dem Bild, das neben seinem im selben
+   * Inserat steht. Nebeneinandergelegt sah der Seat verloren aus und
+   * der Jaguar wie ein Auto, das jemand verkaufen will.
+   *
+   * Nicht ganz auf 84: Unsere Raeume haben Waende und teils eine
+   * Decke, Piranhas Vorlage ist eine freie Flaeche. 0,78 laesst Luft
+   * fuer die Sicherung "kein Rad in der Wand" weiter unten.
+   */
+  breitenanteil:     0.78,
+  bodenabstand:      0.10,
   ausrichtung:       0.50,
   /*
    * Gemessen am Originalfoto: Der Boden unter dem Wagen ist auf etwa ein
@@ -1021,8 +1045,20 @@ export async function komponieren(
    * Deshalb zusaetzlich eine Hoehengrenze. Ein Auto ist etwa halb so
    * hoch wie eine Halle; mehr als die Haelfte der Bildhoehe darf es
    * deshalb nie einnehmen.
+   *
+   * ── 0,56 statt 0,50, gemessen am 04.12.2026 ──────────────────────
+   *
+   * Am Jaguar von Piranha nachgemessen (Fahrzeug allein, ohne die
+   * dunkle Decke): Der Wagen nimmt 54 Prozent der Bildhoehe ein, nicht
+   * 50. Die Grenze von 0,50 war der Grund, warum `breitenanteil` gar
+   * nicht zum Tragen kam -- sie hat am Haendlerfoto vorher
+   * zugeschlagen, und das Fahrzeug blieb bei 40 Prozent Breite, egal
+   * ob dort 0,52 oder 0,78 stand.
+   *
+   * 0,56 gibt etwas Luft ueber dem gemessenen Wert, ohne dass ein SUV
+   * an die Decke stoesst.
    */
-  const maxHoehe = Math.max(1, Math.min(bodenLinie * 0.95, zielHoehe * 0.5));
+  const maxHoehe = Math.max(1, Math.min(bodenLinie * 0.95, zielHoehe * 0.56));
   let fBreite = Math.max(1, Math.round(zielBreite * e.breitenanteil * wandFaktor));
   let fHoehe  = Math.max(1, Math.round((fBreite / zBreite) * zHoehe));
   if (fHoehe > maxHoehe) {
