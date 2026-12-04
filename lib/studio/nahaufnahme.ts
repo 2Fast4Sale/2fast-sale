@@ -91,7 +91,35 @@ export async function nahaufnahmePruefen(freigestellt: Buffer): Promise<Nahbefun
   if (treffer((y) => alpha[y * b], h)) raender++;                   // links
   if (treffer((y) => alpha[y * b + (b - 1)], h)) raender++;         // rechts
 
-  return { anteil, raender, nah: anteil > 0.55 || raender >= 3 };
+  /*
+   * ── Warum die Schwelle nicht allein am Flaechenanteil haengt ─────
+   *
+   * Erste Fassung war `anteil > 0.55 || raender >= 3`. Zweimal
+   * dasselbe Seat-Foto durch denselben Weg geschickt:
+   *
+   *   Lauf 1   57,7 %   2 Raender   ->  nah
+   *   Lauf 2   54,7 %   2 Raender   ->  NICHT nah
+   *
+   * Die Schwelle lag genau zwischen den beiden Messungen. Das Bild
+   * waere beim zweiten Mal in den normalen Weg gelaufen und die Tuer
+   * waere klein in eine Halle gestellt worden -- bei identischem Foto
+   * und identischer Anweisung. Die Freistellung schwankt um ein paar
+   * Prozent, also darf keine Entscheidung auf einem Prozentpunkt
+   * stehen.
+   *
+   * Die beruehrten Raender schwanken nicht: Entweder geht das Fahrzeug
+   * ueber den Bildrand hinaus oder nicht. Sie tragen deshalb die
+   * Entscheidung, der Flaechenanteil stuetzt sie nur.
+   *
+   *   drei Raender                  -> immer nah, egal wie gross
+   *   zwei Raender und ueber 45 %   -> nah
+   *   ueber 65 % Flaeche            -> nah, auch ohne Rand
+   *
+   * Am Seat greift jetzt die mittlere Zeile, und sie greift bei 54,7
+   * genauso wie bei 57,7.
+   */
+  const nah = raender >= 3 || (raender >= 2 && anteil > 0.45) || anteil > 0.65;
+  return { anteil, raender, nah };
 }
 
 /**
@@ -105,8 +133,32 @@ export async function hintergrundTauschen(freigestellt: Buffer, raumBild: Buffer
   const m = await sharp(freigestellt).metadata();
   const b = m.width ?? 0, h = m.height ?? 0;
 
+  /*
+   * ── Warum der Hintergrund hier unscharf ist ───────────────────────
+   *
+   * Erster Lauf am Seat-Foto (Delle in der hinteren Tuer): Die
+   * Sechsecke an Decke und Wand waren dreimal so gross wie in einem
+   * normalen Studiobild, der Raum sah aus wie eine Kiste.
+   *
+   * Gemessen: Das Raumbild ist 1920x1280, das Foto 1500x2000. 'cover'
+   * auf ein Hochformat braucht Faktor 1,56 -- sichtbar bleiben 960 von
+   * 1920 Bildpunkten Breite, also die halbe Halle, 1,56-fach
+   * vergroessert. Das Muster wird dabei zwangslaeufig riesig.
+   *
+   * Dagegen hilft kein anderer Zuschnitt: Ein Querformat passt nicht
+   * ohne Verlust in ein Hochformat. Unscharf ist die richtige Antwort,
+   * und zwar nicht als Notbehelf, sondern weil es stimmt: Bei einer
+   * Nahaufnahme steht die Kamera einen Meter vor dem Blech. Alles
+   * dahinter WAERE unscharf. Ein gestochen scharfer Hintergrund hinter
+   * einem Detailfoto ist der Grund, warum eine Montage als Montage
+   * auffaellt.
+   *
+   * Die Staerke haengt an der Bildbreite, damit es bei jedem Foto
+   * gleich aussieht.
+   */
   const hinten = await sharp(raumBild)
     .resize(b, h, { fit: 'cover', position: 'centre' })
+    .blur(Math.max(8, b * 0.018))
     .toBuffer();
 
   return sharp(hinten)
