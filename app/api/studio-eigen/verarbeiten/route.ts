@@ -10,6 +10,7 @@ import { kennzeichenAufServerFinden, fahrzeugKastenFinden } from '../../../../li
 import { freistellGuete } from '../../../../lib/studio/freistellGuete';
 import { freistellenMitGemini, freistellGrund } from '../../../../lib/studio/geminiFreisteller';
 import { formatPruefen, type Eingangsbefund } from '../../../../lib/studio/eingangPruefen';
+import { nahaufnahmePruefen, hintergrundTauschen } from '../../../../lib/studio/nahaufnahme';
 import { studioBildMitGemini, studioVerfeinernMitGemini, letzterGrund, GENUTZTES_MODELL, anteilGeaendertImKasten, ECHTE_BREITE } from '../../../../lib/studio/geminiStudio';
 import { maengelVergleichen } from '../../../../lib/studio/maengelPruefen';
 
@@ -733,6 +734,34 @@ export async function POST(req: NextRequest) {
         .toBuffer();
     } else {
       hg = await studioHintergrund(gerechnet, zielBreite, zielHoehe);
+    }
+
+    /*
+     * ── Nahaufnahme: nur Hintergrund tauschen ─────────────────────
+     *
+     * Bei einem Detailfoto -- Delle in der Tuer, Felge, Kratzer --
+     * waere komponieren() falsch: Es skaliert das Fahrzeug auf die
+     * halbe Bildbreite und stellt es auf die Standlinie des Raums.
+     * Eine einzelne Tuer wuerde dann klein in einer Halle schweben.
+     *
+     * Fabian am 04.12.2026: "nur hintergrund wechseln gleiche
+     * perspektive." Also bleibt das Fahrzeug, wo es ist, und es
+     * werden nur die Bildpunkte drumherum getauscht.
+     */
+    const nah = await nahaufnahmePruefen(freigestellt);
+    if (nah.nah) {
+      console.info('[verarbeiten] Nahaufnahme (' + Math.round(nah.anteil * 100)
+        + ' % Flaeche, ' + nah.raender + ' Raender) -- nur Hintergrund getauscht');
+      const nurHintergrund = await hintergrundTauschen(freigestellt, hg);
+      return NextResponse.json({
+        result: `data:image/jpeg;base64,${nurHintergrund.toString('base64')}`,
+        kennzeichenErsetzt,
+        kennzeichenQuelle,
+        eigenbau: true,
+        nahaufnahme: true,
+        eingangMaengel: eingang.maengel,
+        modell: GENUTZTES_MODELL,
+      });
     }
 
     let ergebnis = await komponieren(freigestellt, hg, {
