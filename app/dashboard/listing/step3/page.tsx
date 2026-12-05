@@ -2,7 +2,7 @@
 
 import { Suspense, useEffect, useState, useRef, useMemo } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Sparkles, CheckCircle2, Loader2, Zap, TrendingUp, Target, Search, Globe, FileText, Car } from 'lucide-react';
+import { Sparkles, CheckCircle2, Loader2, Zap, Search, FileText, Car } from 'lucide-react';
 import { entwurfId } from '../../../../lib/entwurf';
 import { useSitzungsText } from '../../../../lib/sitzungsspeicher';
 import { G } from '../gestaltung';
@@ -14,13 +14,36 @@ import { G } from '../gestaltung';
  */
 const F = G.schrift;
 
+/*
+ * ── Was hier wirklich passiert ─────────────────────────────────────
+ *
+ * Bis zum 05.12.2026 standen hier sechs Schritte mit fest
+ * einprogrammierten Dauern: „Fahrzeugdaten analysieren" 700 ms,
+ * „Zielgruppe bestimmen" 900 ms, „Verkaufstext formulieren" 1400 ms,
+ * „SEO-Keywords einbauen" 700 ms, „Plattform-Optimierung" 600 ms,
+ * „Fertigstellen" 300 ms. Zusammen 4,6 Sekunden, bei jedem Fahrzeug
+ * gleich.
+ *
+ * Nichts davon passiert so. Es gibt EINEN Aufruf an
+ * /api/generate-description, und der dauert, solange er dauert. Die
+ * Anzeige lief daneben her und hat sechs Arbeitsschritte behauptet,
+ * die es nicht gibt. Bei einem langsamen Aufruf stand „Fertigstellen"
+ * minutenlang auf dem Schirm, waehrend noch gar nichts fertig war.
+ *
+ * Ein Haendler, der merkt, dass „SEO-Keywords einbauen" immer genau
+ * 700 Millisekunden dauert, glaubt danach auch den Fahrzeugdaten
+ * nicht mehr. Dieselbe Regel wie bei den erfundenen Statistiken, die
+ * hier frueher standen -- und wie beim Schalter „KI-Anweisung
+ * kurz/lang", der nichts tat, und beim Aufkleber, der das Falsche
+ * gemessen hat.
+ *
+ * Jetzt sind es drei Zustaende, und sie haengen an echten Ereignissen
+ * statt an Zeitgebern. Keine Dauer wird versprochen.
+ */
 const STEPS = [
-  { icon: FileText,  label: 'Fahrzeugdaten analysieren',  sub: 'Marke · Modell · Ausstattung',       duration: 700  },
-  { icon: Target,    label: 'Zielgruppe bestimmen',        sub: 'Kaufmotive & Sprache',                duration: 900  },
-  { icon: Sparkles,  label: 'Verkaufstext formulieren',    sub: 'Überzeugend & emotional',             duration: 1400 },
-  { icon: Search,    label: 'SEO-Keywords einbauen',       sub: 'Suchmaschinenoptimierung',            duration: 700  },
-  { icon: Globe,     label: 'Plattform-Optimierung',       sub: 'Mobile.de & AutoScout24',             duration: 600  },
-  { icon: TrendingUp,label: 'Fertigstellen',               sub: 'Dein Inserat ist gleich fertig…',     duration: 300  },
+  { icon: FileText, label: 'Angaben aus Schritt 1 zusammengestellt', sub: 'Marke, Modell, Leistung, Ausstattung' },
+  { icon: Sparkles, label: 'Text wird geschrieben',                   sub: 'Das Modell antwortet, sobald es fertig ist' },
+  { icon: Search,   label: 'Text gegen die Angaben geprüft',          sub: 'Was nicht in den Daten steht, darf nicht im Text stehen' },
 ];
 
 /*
@@ -87,16 +110,11 @@ function Step3Inner() {
     if (doneRef.current) return;
     doneRef.current = true;
 
-    // Step animation
-    let i = 0;
-    const advance = () => {
-      if (i < STEPS.length - 1) {
-        i++;
-        setStepIndex(i);
-        setTimeout(advance, STEPS[i].duration);
-      }
-    };
-    setTimeout(advance, STEPS[0].duration);
+    /*
+     * Keine Schrittanimation mehr. Der Zustand wechselt dort, wo
+     * wirklich etwas passiert: unten vor dem fetch auf 1 und nach
+     * einer brauchbaren Antwort auf 2.
+     */
 
     // Step1 data
     let step1Data: Record<string, unknown> = {};
@@ -115,6 +133,8 @@ function Step3Inner() {
        */
       const abbruch = new AbortController();
       const uhr = setTimeout(() => abbruch.abort(), 65_000);
+      /* Jetzt laeuft die Anfrage wirklich — erst hier umschalten. */
+      setStepIndex(1);
       try {
         const res = await fetch('/api/generate-description', {
           method:  'POST',
@@ -167,6 +187,9 @@ function Step3Inner() {
           );
         }
         if (!res.ok) throw new Error(`API-Fehler ${res.status}`);
+        /* Antwort da UND durch die Pruefung: der dritte Zustand ist
+           erreicht, weil ein 422 oben schon abgebogen waere. */
+        setStepIndex(2);
         const data = await res.json();
         const desc = encodeURIComponent(data.text || data.description || '');
         const params = new URLSearchParams({ brand, km, price, year, fuel, gearbox, color, power, desc });
