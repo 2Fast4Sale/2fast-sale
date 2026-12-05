@@ -131,7 +131,21 @@ const FRAGEN = [
   },
   {
     f: 'Was passiert mit meinen Fotos?',
-    a: 'Das Freistellen läuft in deinem Browser, dafür verlässt kein Foto dein Gerät. Für Studio-Hintergrund, Schatten und Kennzeichenersatz geht das freigestellte Bild an unseren Server; für die Ausstattungserkennung gehen bis zu drei Fotos an den KI-Anbieter. Welche Anbieter das sind, steht in der Datenschutzerklärung. Verkauft oder weitergegeben wird nichts.',
+    /*
+     * Hier stand bis zum 05.12.2026: "Das Freistellen laeuft in
+     * deinem Browser, dafuer verlaesst kein Foto dein Geraet."
+     *
+     * Das stimmte, solange im Browser freigestellt wurde. Seit dem
+     * 04.12.2026 geht das Originalfoto an Google, damit ein Bildmodell
+     * die Kante bestimmt. Die Datenschutzerklaerung sagt das auch so
+     * ("uebermittelt wird dabei das Fahrzeugfoto") -- die Startseite
+     * hat ihr widersprochen.
+     *
+     * Eine falsche Datenschutzaussage ist kein Textfehler. Sie steht
+     * oeffentlich, der Haendler verlaesst sich darauf, und sie
+     * widerspricht dem eigenen Dokument.
+     */
+    a: 'Das Originalfoto geht an Google, damit ein Bildmodell bestimmt, wo das Fahrzeug aufhört; die Farbe des Autos kommt danach aus deiner Datei. Kennzeichen werden vorher auf unserem Server abgedeckt. Für die Ausstattungserkennung gehen bis zu drei Fotos an den KI-Anbieter. Welche Anbieter das sind, steht in der Datenschutzerklärung. Verkauft oder weitergegeben wird nichts.',
   },
   {
     f: 'Kann ich monatlich kündigen?',

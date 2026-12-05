@@ -52,10 +52,22 @@ const FEATURES = [
     headline: 'Freigestellt, in den Showroom gesetzt, mit Schatten',
     desc: 'Das Fahrzeug wird freigestellt und in einen selbst gerenderten Showroom gesetzt, mit Schatten entlang der Standlinie. Erkennt die Seite, dass ein Foto nicht sauber freigestellt werden konnte, sagt sie das — statt ein auffälliges Bild auszuliefern.',
     bullets: [
-      '19 eigene Räume: helles Studio bis Werkstatt',
+      /*
+       * Hier stand "19 eigene Raeume". Die Zahl war am 05.12.2026
+       * falsch: Es sind drei. Sie stand auch da, als es 21 waren --
+       * sie wurde nie nachgezogen. Deshalb steht jetzt keine Zahl
+       * mehr da, sondern das, was sich nicht aendert.
+       */
+      'Eigene Räume, selbst gerendert und lizenzsauber',
       'Alle Fotos eines Fahrzeugs im selben Raum',
       'Eigenes Hallenfoto als Hintergrund möglich',
-      'Freistellen läuft im Browser — kostenlos',
+      /*
+       * Hier stand "Freistellen laeuft im Browser -- kostenlos".
+       * Das stimmte bis zum 04.12.2026. Seitdem fragt der Server ein
+       * Bildmodell, wo das Fahrzeug aufhoert, und das kostet Geld je
+       * Foto. Der Browser-Weg ist nur noch Rueckfall.
+       */
+      'Ein Bildmodell bestimmt die Kante, die Farbe bleibt deine',
       'Misslungene Freistellungen werden gemeldet',
       'Kein Fahrzeug auf dem Foto: keine Bearbeitung',
     ],

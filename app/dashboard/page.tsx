@@ -310,7 +310,7 @@ function DashboardContent() {
                   <div style={{ fontSize:'20px' }}>📸</div>
                   <div>
                     <div style={{ fontSize:'13px', fontWeight:'800', color:'#0f172a' }}>Foto-Studio</div>
-                    <div style={{ fontSize:'11px', color:'#64748b', marginTop:'1px' }}>KI-Hintergrund in Sekunden</div>
+                    <div style={{ fontSize:'11px', color:'#64748b', marginTop:'1px' }}>Fahrzeug ausschneiden, Halle dahinter</div>
                   </div>
                 </div>
                 <Link href="/dashboard/backgrounds" style={{ textDecoration:'none', display:'flex', alignItems:'center', justifyContent:'center', gap:'6px', background:'#f8fafc', color:'#0f172a', padding:'9px', borderRadius:'4px', fontWeight:'700', fontSize:'12px', border:'1px solid #e2e8f0' }}>
