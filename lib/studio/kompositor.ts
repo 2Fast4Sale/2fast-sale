@@ -195,7 +195,33 @@ export const STANDARD: KompositorEinstellungen = {
    */
   spiegelungStaerke: 0.08,
   spiegelungLaenge:  0.30,
-  angleichung:       0.45,
+  /*
+   * 0 statt 0,45, seit dem 06.12.2026.
+   *
+   * angleichen() multipliziert die BILDPUNKTE DES FAHRZEUGS: bis zu
+   * 35 Prozent Helligkeit in Richtung Hintergrund und bis zu
+   * 12 Prozent je Farbkanal in Richtung der Lichtfarbe. Der Grund war
+   * gut -- ein Wagen im warmen Abendlicht vor kaltem Neonlicht
+   * verraet die Montage sofort.
+   *
+   * Nur verstoesst es gegen die Regel, unter der dieser ganze Weg
+   * steht: Am Fahrzeug wird nichts gemacht, getauscht wird nur der
+   * Hintergrund. Sichtbar wurde es am Kontaktbogen mit den zwanzig
+   * Hohlkehlen: Auf den dunklen Fassungen (anthra, dunkel, marine,
+   * graphit) war der SCHWARZE Seat deutlich aufgehellt -- grau statt
+   * schwarz, bei demselben Fahrzeug, nur weil der Hintergrund dunkel
+   * ist. Die Lackfarbe im Inserat ist eine Angabe, fuer die der
+   * Haendler haftet.
+   *
+   * Der Preis dafuer ist, dass eine Montage als Montage erkennbar
+   * bleibt, wenn das Foto bei anderem Licht aufgenommen wurde. Das
+   * ist die richtige Richtung: lieber sichtbar montiert als still
+   * veraendert.
+   *
+   * Der Mechanismus bleibt im Code und laesst sich je Raum oder je
+   * Aufruf wieder einschalten.
+   */
+  angleichung:       0,
 };
 
 export interface Ergebnis {
