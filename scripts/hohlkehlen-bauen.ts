@@ -78,6 +78,29 @@ const ENTWUERFE: Entwurf[] = [
 ];
 
 
+/*
+ * Boden etwas dunkler als die Wand -- aber ohne Linie.
+ *
+ * Erster Versuch hatte an der Wandlinie eine harte Kante, weil Wand
+ * und Boden verschiedene Farben hatten. Der zweite nahm den
+ * Farbunterschied ganz heraus (bodenOben = wandUnten), und damit war
+ * zwar die Kante weg, aber auch der Raum: Fabian am 06.12.2026, "bei
+ * den meisten fehlt die wand". Ohne Helligkeitsunterschied liest das
+ * Auge eine einzige Flaeche, kein Auto, das vor einer Wand steht.
+ *
+ * Zehn Prozent dunkler ist genug, damit der Boden als Boden lesbar
+ * ist, und wenig genug, dass der Weichzeichner daraus einen Uebergang
+ * macht statt einer Kante. So sieht eine echte Hohlkehle aus: Die
+ * Wand bekommt Licht von oben, der Boden liegt im Streiflicht und ist
+ * deshalb dunkler.
+ */
+function abdunkeln(hex: string, faktor: number): string {
+  const n = parseInt(hex.slice(1), 16);
+  const k = (v: number) => Math.max(0, Math.min(255, Math.round(v * faktor)));
+  return '#' + [k((n >> 16) & 255), k((n >> 8) & 255), k(n & 255)]
+    .map((v) => v.toString(16).padStart(2, '0')).join('');
+}
+
 function svg(e: Entwurf): string {
   const wandH = Math.round(HOEHE * WANDLINIE);
   let flecken = '';
@@ -99,7 +122,7 @@ function svg(e: Entwurf): string {
       <stop offset="0%" stop-color="${e.wandOben}"/><stop offset="100%" stop-color="${e.wandUnten}"/>
     </linearGradient>
     <linearGradient id="bodenv" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="${e.wandUnten}"/><stop offset="100%" stop-color="${e.bodenUnten}"/>
+      <stop offset="0%" stop-color="${abdunkeln(e.wandUnten, 0.90)}"/><stop offset="100%" stop-color="${e.bodenUnten}"/>
     </linearGradient>
     <radialGradient id="fleck">
       <stop offset="0%" stop-color="#ffffff" stop-opacity="${e.lichtStaerke.toFixed(2)}"/>
