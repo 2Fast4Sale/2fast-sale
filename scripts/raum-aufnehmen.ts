@@ -48,14 +48,114 @@ const ORDNER = 'public/backgrounds/raum';
   /* Staerkste waagerechte Kante, auf eine Spalte eingedampft.
      Seitliche Deko faellt damit kaum ins Gewicht. */
   const spalte = await sharp(roh).grayscale().resize(1, h, { fit: 'fill' }).raw().toBuffer();
-  let zeile = -1, sprung = 0;
-  for (let y = Math.round(h * 0.15); y < Math.round(h * 0.85); y++) {
-    const d = Math.abs(spalte[y + 1] - spalte[y - 1]);
-    if (d > sprung) { sprung = d; zeile = y; }
+
+  /*
+   * ── Die TIEFSTE starke Kante, nicht die staerkste ────────────────
+   *
+   * Erste Fassung nahm einfach die staerkste waagerechte Kante. Am
+   * 22.12.2026 ist sie an einem Showroom mit dunkler Decke
+   * danebengegriffen: Der Uebergang Decke/Wand bei y=235 war
+   * kontrastreicher als der Uebergang Wand/Boden bei rund y=490, und
+   * das Bild wurde mit "Wandlinie 0,3108" abgelehnt, obwohl es gut
+   * ist.
+   *
+   * In einem Raum gibt es immer mehrere waagerechte Kanten --
+   * Deckenkante, Wandfuss, Fugen im Boden. Die gesuchte ist nicht die
+   * staerkste, sondern die TIEFSTE unter den starken: Unter dem
+   * Wandfuss liegt nur noch Boden, und der hat keine so harte Kante.
+   *
+   * Darum: alle Kanten ueber 55 Prozent der staerksten sammeln, davon
+   * die unterste nehmen.
+   */
+  /*
+   * Gemessen wird nicht die Ableitung von Zeile zu Zeile, sondern der
+   * Unterschied zweier BAENDER ober- und unterhalb von y.
+   *
+   * Grund: Am Showroom vom 22.12.2026 (Holzwand, Fensterfront) hatte
+   * die Wand-Boden-Kante eine Ableitung von 1 bis 2, die Deckenkante
+   * dagegen 25 -- der Uebergang zum Boden lief ueber mehrere Pixel
+   * und war in der Helligkeit nur schwach. Ein Ein-Pixel-Detektor
+   * findet so etwas nicht; ein Bandvergleich schon, weil er die
+   * Stufe ueber zwoelf Prozent der Bildhoehe mittelt.
+   */
+  const band = Math.max(4, Math.round(h * 0.06));
+  const mittel = (a: number, e: number) => {
+    let s = 0, n = 0;
+    for (let y = Math.max(0, a); y < Math.min(h, e); y++) { s += spalte[y]; n++; }
+    return n ? s / n : 0;
+  };
+  const von = Math.round(h * 0.15), bis = Math.round(h * 0.85);
+  const stufe = (y: number) => Math.abs(mittel(y, y + band) - mittel(y - band, y));
+
+  const staerksteIn = (a: number, e: number) => {
+    let besteY = -1, bestD = 0;
+    for (let y = a; y < e; y++) { const d = stufe(y); if (d > bestD) { bestD = d; besteY = y; } }
+    return { y: besteY, d: bestD };
+  };
+
+  /*
+   * Erst die staerkste Stufe. Liegt sie ueber 45 Prozent der
+   * Bildhoehe, ist sie nicht der Wandfuss, sondern die Deckenkante --
+   * dann wird UNTERHALB davon noch einmal gesucht.
+   *
+   * Am Showroom mit dunkler Decke und Fensterfront (22.12.2026) war
+   * die Deckenkante bei y=235 die staerkste Stufe und der Wandfuss
+   * bei rund y=490 die zweitstaerkste. Ohne diesen zweiten Durchgang
+   * wurde das Bild mit "Wandlinie 0,3108" abgelehnt, obwohl es gut
+   * ist.
+   *
+   * Zwei Fassungen davor sind verworfen worden: "unterste Stufe ueber
+   * 55 Prozent der staerksten" fand den schwachen Wandfuss nicht, und
+   * mit 30 Prozent griff sie Bodenspiegelungen am unteren Bildrand --
+   * dabei ist auch das vorher richtig gemessene Bild kaputtgegangen.
+   * Zwei gemessene Fehlschlaege, deshalb steht es hier.
+   */
+  let { y: zeile, d: roh_d } = staerksteIn(von, bis);
+  if (zeile / h < 0.45) {
+    const zweiter = staerksteIn(zeile + band * 2, bis);
+    if (zweiter.y > 0) { zeile = zweiter.y; roh_d = zweiter.d; }
   }
-  const wandlinie = zeile / h;
+  let sprung = Math.round(roh_d);
+  let wandlinie = zeile / h;
+
+  /*
+   * ── Wandlinie von Hand, viertes Argument ─────────────────────────
+   *
+   * Am 22.12.2026 sind vier Detektoren an EINEM Bild gescheitert
+   * (Showroom mit dunkler Decke und Fensterfront, Wandfuss bei rund
+   * 0,648):
+   *
+   *   Ableitung je Zeile, staerkste       -> 0,3108  (Deckenkante)
+   *   unterste Kante ueber 55 Prozent     -> 0,3108  (dieselbe)
+   *   Bandvergleich, unterste ueber 30 %  -> 0,8479  (Bodenspiegelung)
+   *   Bandvergleich, zweiter Durchgang    -> 0,8161  (Bodenspiegelung)
+   *   Texturwechsel glatt/fleckig         -> 0,3995  (daneben)
+   *
+   * Der Grund ist im Bild messbar: An der Wand-Boden-Kante betraegt
+   * die Ableitung 1 bis 2, an der Deckenkante 25. Wand und Boden sind
+   * dort fast gleich hell, und der Uebergang laeuft weich ueber
+   * mehrere Pixel.
+   *
+   * Fuer einen Menschen ist die Linie in zwei Sekunden abgelesen. Ein
+   * fuenfter Detektor waere Raten mit mehr Code. Deshalb: ansagen
+   * duerfen, und im Log steht, dass der Wert abgelesen und nicht
+   * gemessen wurde.
+   */
+  const vorgabe = process.argv[5];
+  if (vorgabe !== undefined) {
+    const v = Number(vorgabe);
+    if (!Number.isFinite(v) || v <= 0 || v >= 1) {
+      console.error('Vierter Wert muss die Wandlinie als Anteil sein, z. B. 0.648');
+      process.exit(1);
+    }
+    console.log('Wandlinie:  gemessen ' + wandlinie.toFixed(4)
+      + ', ABGELESEN ' + v.toFixed(4) + ' -- der abgelesene gilt.');
+    wandlinie = v;
+    zeile = Math.round(v * h);
+    sprung = -1;
+  }
   console.log('Wandlinie:  y=' + zeile + ' = ' + wandlinie.toFixed(4) + '  (Sprung ' + sprung + ')');
-  if (sprung < 8) console.log('HINWEIS:    schwacher Sprung -- Wand und Boden sind fast gleich hell, der Wert ist unsicher.');
+  if (sprung >= 0 && sprung < 8) console.log('HINWEIS:    schwacher Sprung -- Wand und Boden sind fast gleich hell, der Wert ist unsicher.');
   if (wandlinie < 0.45 || wandlinie > 0.72) {
     console.error('ABGELEHNT: Wandlinie liegt ausserhalb 0,45 bis 0,72. Das Fahrzeug bekommt keinen Platz.');
     process.exit(2);
@@ -67,8 +167,8 @@ const ORDNER = 'public/backgrounds/raum';
     .extract({ left: 0, top: zeile, width: b, height: h - zeile })
     .grayscale().resize(64, 32, { fit: 'fill' }).raw().toBuffer();
   let summe = 0; for (const v of bodenRoh) summe += v;
-  const mittel = summe / bodenRoh.length;
-  let abw = 0; for (const v of bodenRoh) abw += (v - mittel) ** 2;
+  const bodenMittel = summe / bodenRoh.length;
+  let abw = 0; for (const v of bodenRoh) abw += (v - bodenMittel) ** 2;
   const streuung = Math.sqrt(abw / bodenRoh.length);
   const bodenglanz = Math.max(0.05, Math.min(0.26, Number((streuung / 110).toFixed(2))));
   console.log('Bodenglanz: ' + bodenglanz + '  (Streuung ' + streuung.toFixed(1) + ')');
