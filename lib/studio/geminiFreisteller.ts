@@ -90,6 +90,34 @@ const STANDARD_ANWEISUNG = (breite: number, hoehe: number) =>
   'Do not repaint the car. Cut the background away cleanly and realistically, and put the car into this background so that it looks as if it is really standing in there. Dirt, scratches and so on stay on the car. Do not invent anything new.\n\n'
 
   /*
+   * Fabian am 24.12.2026: "in den promt muss lasse das auto original
+   * aendere nur den hintergrund"
+   *
+   * Anlass war ein Lauf im hellen Showroom, der auf den ersten Blick
+   * sauber aussah: Gemini hatte rechts ueber der Motorhaube eine
+   * A-Saeule samt Aussenspiegel frei in die Luft gemalt, ohne
+   * Verbindung zum Wagen -- dazu braune Flecken auf der Scheibe, wo
+   * die Plaketten sassen. Aus diesem Blickwinkel ist die rechte
+   * A-Saeule hinter der Karosserie verdeckt; das Modell hat ergaenzt,
+   * was es dort erwartet hat.
+   *
+   * Der Satz steht hier, weil Fabian ihn so haben will. Er ersetzt
+   * keine Pruefung: ein Modell, das malt, haelt sich an eine solche
+   * Anweisung nicht zuverlaessig -- das ist am 04.12. am Seitenschaden
+   * gemessen worden (71,4 % und 86,9 % veraenderte Flaeche). Darum
+   * laeuft die Freistellung im Maskenweg: die Farbe kommt aus der
+   * Haendlerdatei, nicht aus dem Modell.
+   */
+  + 'Leave the car exactly as it is in the original. Change only the background.\n\n'
+
+  /*
+   * Gemessen am 24.12.2026: Gemini hat rechts ueber der Motorhaube
+   * eine A-Saeule mit Aussenspiegel frei in die Luft gesetzt, weil
+   * sie aus diesem Blickwinkel verdeckt war. Darum der zweite Satz.
+   */
+  + 'If a part of the car is hidden behind the body from this angle, leave it hidden. Do not add a pillar, a mirror, an aerial or any other part that is not visible in the photo.\n\n'
+
+  /*
    * Fabian am 04.12.2026: "wenn nicht das ganze auto gesehen wird pass
    * den hintergrund an."
    *

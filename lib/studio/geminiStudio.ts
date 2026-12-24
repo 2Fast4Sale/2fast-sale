@@ -240,7 +240,11 @@ const anweisung = (firma?: string | null, schild: SchildModus = 'name') =>
    * Die Anweisung ist damit die einzige Sicherung, die es gibt. Jeder
    * Satz darunter ist ein Fehler, der einmal passiert ist.
    */
-  'Do not paint the car again and do not invent anything that is not in image 1. '
+  'Do not paint the car again and do not invent anything that is not in image 1. ' +
+  // Fabian am 24.12.2026: "lasse das auto original aendere nur den hintergrund"
+  'Leave the car exactly as it is in the original. Change only the background. ' +
+  // Gemessen am 24.12.2026: frei schwebende A-Saeule mit Aussenspiegel.
+  'If a part of the car is hidden behind the body from this angle, leave it hidden. Do not add a pillar, a mirror, an aerial or any other part that is not visible in image 1. '
   + 'Do not change the car itself in any way. Leave it exactly as it is in image 1: same paint, same dirt, same wear, same parts, same number plate or no number plate at all. You are only allowed to change what is AROUND the car -- the background, the ground and the light. If something about the car looks worn, dirty or damaged, that is how the car is, and it stays. Add nothing to the car that is not in image 1. '
   + 'Leave every scratch, scuff, dent, stone chip, rust spot, kerbed rim, sticker, dirt and dirty patch on this car exactly as it is in image 1. '
   + 'Put the car into the showroom shown in image 2.\n\n'
