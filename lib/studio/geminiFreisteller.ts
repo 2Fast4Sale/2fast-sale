@@ -41,6 +41,7 @@
  */
 
 import sharp from 'sharp';
+import { loecherSchliessen } from './maskenloecher';
 
 const MODELL = process.env.GEMINI_BILD_MODELL || 'gemini-3.1-flash-image';
 const ZEITLIMIT_MS = 35_000;
@@ -324,6 +325,24 @@ export async function freistellenMitGemini(
     if (anteil < 0.04) { letzterGrund = `fast nichts uebrig (${(anteil * 100).toFixed(1)} % Fahrzeug)`; return null; }
 
     /*
+     * Loecher mitten im Fahrzeug schliessen, BEVOR die Kante
+     * eingezogen wird -- dann laufen die geschlossenen Stellen durch
+     * dasselbe Weichzeichnen wie der Rest und haben keine harte Naht.
+     *
+     * Das Originalfoto wird dafuer hier schon gelesen; weiter unten
+     * wird dieselbe Fassung noch einmal gebraucht.
+     */
+    const original = await sharp(foto).removeAlpha().raw().toBuffer();
+    const loecher = loecherSchliessen(maske, original, breite, hoehe);
+    if (loecher.geschlossen > 0) {
+      console.log(
+        `[gemini-freisteller] ${loecher.geschlossen} von ${loecher.gefunden} Loechern geschlossen ` +
+        `(${loecher.punkte} Punkte), ${loecher.offen} offen gelassen`
+      );
+      for (const z of loecher.zeilen) console.log('[gemini-freisteller]   ' + z);
+    }
+
+    /*
      * Die Maske um ein bis zwei Bildpunkte einziehen.
      *
      * Gemini zeichnet das Auto beim Antworten neu, auch wenn es die
@@ -352,7 +371,6 @@ export async function freistellenMitGemini(
       .raw()
       .toBuffer();
 
-    const original = await sharp(foto).removeAlpha().raw().toBuffer();
     const rgba = Buffer.alloc(punkte * 4);
     for (let p = 0, q = 0, o = 0; p < punkte; p++, q += 4, o += 3) {
       rgba[q] = original[o];
