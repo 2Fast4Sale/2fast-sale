@@ -62,27 +62,19 @@ const ORDNER = join(process.cwd(), 'public', 'backgrounds', 'raum');
  * sofort, nur eben mit einem schlichteren Titel.
  */
 const TITEL: Record<string, string> = {
-  weiss_klar:    'Weiß, schlicht',
-  weiss_kreis:   'Weiß mit Bodenkreis',
-  weiss_gruen:   'Weiß mit Pflanzen',
-  showroom_hell: 'Showroom hell',
-  grau_sockel:   'Grau mit Sockelzone',
-  grau_asphalt:  'Grau auf Asphalt',
-  anthrazit:     'Anthrazit',
-  /* Nach echten Haendlerfotos gebaut: dunkler Plattenboden, helle Wand. */
-  studio_anthrazit: 'Studio Anthrazit',
-  werkstatt:     'Sichtbeton mit Pflanzen',
-  galerie_dunkel: 'Galerie, dunkler Boden',
-  galerie_hell:   'Galerie, heller Boden',
-  galerie_warm:   'Galerie, warm',
-  fenster_waben:  'Fensterfront mit Waben',
-  fenster_hell:   'Fensterfront, heller Boden',
-  fenster_dunkel: 'Fensterfront, dunkler Boden',
-  waben_dunkel:   'Waben-Licht, dunkler Boden',
-  waben_hell:     'Waben-Wand, hell',
-  led_dunkel:     'LED-Decke, dunkler Boden',
-  led_fenster:    'LED-Decke mit Fensterfront',
-  galerie_waben:  'Galerie mit Waben-Wand',
+  /*
+   * Leer seit dem 24.12.2026.
+   *
+   * Hier standen 21 Anzeigenamen -- weiss_klar, galerie_dunkel,
+   * fenster_waben und so weiter. Keinen dieser Raeume gibt es noch;
+   * sie sind am 22.12. auf Fabians Anweisung geloescht worden und
+   * liegen nur noch in den Commits b9b2361, 1d13137 und 665d8c3.
+   *
+   * Der Titel kommt jetzt aus der Nebendatei des Raums. Diese
+   * Tabelle ist nur noch der Rueckfall fuer einen Raum, dessen JSON
+   * keinen Titel traegt -- dann greift titelAus() und macht aus dem
+   * Dateinamen einen Namen.
+   */
 };
 
 /** Aus "weiss_beton" wird "Weiss Beton". */
@@ -118,7 +110,18 @@ export function raeume(): Raum[] {
       const m = JSON.parse(readFileSync(daten, 'utf-8'));
       gefunden.push({
         name,
-        titel: titelAus(name),
+        /*
+         * Der Titel steht in der Nebendatei -- raum-aufnehmen.ts
+         * schreibt ihn beim Aufnehmen dorthin. Bis zum 24.12.2026 hat
+         * diese Stelle ihn nicht gelesen, sondern nur in der TITEL-
+         * Tabelle nachgeschlagen. Die Tabelle kennt keinen der
+         * aktuellen Raeume, also stand in der Auswahl "Showroom 01"
+         * statt "Betonwand mit Lichtkegeln, Holzlamellen und
+         * Fensterfront". Der Haendler konnte nicht sehen, was er waehlt.
+         */
+        titel: typeof m.titel === 'string' && m.titel.trim().length > 0
+          ? m.titel.trim()
+          : titelAus(name),
         pfad: `/backgrounds/raum/${datei}`,
         horizont:    typeof m.horizont    === 'number' ? m.horizont    : 0.45,
         wandlinie:   typeof m.wandlinie   === 'number' ? m.wandlinie   : undefined,
@@ -175,4 +178,12 @@ export function raumBild(r: Raum): Buffer {
   return readFileSync(join(ORDNER, `${r.name}.jpg`));
 }
 
-export const STANDARD_RAUM = 'weiss_klar';
+/*
+ * Der Raum, den ein Haendler bekommt, solange er keinen gewaehlt hat.
+ *
+ * Stand bis zum 24.12.2026 auf weiss_klar. Den Raum gibt es seit dem
+ * 22.12. nicht mehr -- raum() ist still auf alle[0] ausgewichen, der
+ * Standard war also nur zufaellig richtig. Jetzt steht hier ein Raum,
+ * der wirklich im Ordner liegt.
+ */
+export const STANDARD_RAUM = 'showroom_01';

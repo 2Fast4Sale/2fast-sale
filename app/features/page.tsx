@@ -58,7 +58,14 @@ const FEATURES = [
        * sie wurde nie nachgezogen. Deshalb steht jetzt keine Zahl
        * mehr da, sondern das, was sich nicht aendert.
        */
-      'Eigene Räume, selbst gerendert und lizenzsauber',
+      /*
+       * Stand bis zum 24.12.2026: "Eigene Raeume, selbst gerendert und
+       * lizenzsauber". Gerendert sind sie seit dem 22.12. nicht mehr --
+       * die Blender-Raeume sind weg, die jetzigen kommen von Gemini.
+       * "Lizenzsauber" bleibt stehen, weil der Punkt derselbe ist: kein
+       * fremdes Foto, kein fremdes Logo.
+       */
+      'Eigene Räume, für 2Fast4Sale erzeugt statt aus fremden Inseraten',
       'Alle Fotos eines Fahrzeugs im selben Raum',
       'Eigenes Hallenfoto als Hintergrund möglich',
       /*

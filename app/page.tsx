@@ -58,7 +58,15 @@ const FUNKTIONEN = [
   { icon: <ScanLine size={20} />,   titel: 'Fahrzeugschein-Scan',   text: 'Erkennt die Felder der Zulassungsbescheinigung Teil I und die Schlüsselnummern. Unplausible Werte werden verworfen statt übernommen.' },
   { icon: <Gauge size={20} />,      titel: 'Ausstattungserkennung',  text: 'Übernimmt aus deinen Fotos nur, was eindeutig zu sehen ist: Ledersitze, Panoramadach, Alufelgen, Dachreling, Anhängerkupplung, Navi, Rückfahrkamera, Sitzheizung. Verwechselbares wie Xenon oder LED bleibt draußen.' },
   { icon: <Camera size={20} />,     titel: 'Geführte Aufnahme',     text: 'Zwölf Winkel mit Silhouette zum Ausrichten. Die Aussenaufnahmen liegen in Rundum-Reihenfolge, dadurch entsteht die 360°-Ansicht von selbst.' },
-  { icon: <Layers size={20} />,     titel: 'Studio-Hintergründe',   text: 'Neunzehn selbst gerenderte Räume von hellem Studio bis Werkstatt. Alle Fotos eines Fahrzeugs bekommen denselben Hintergrund.' },
+  /*
+   * Hier stand "Neunzehn selbst gerenderte Raeume von hellem Studio bis
+   * Werkstatt". Beides war am 24.12.2026 falsch: Es sind sechs, und
+   * gerendert sind sie nicht. Die 19 Blender-Raeume sind am 22.12.
+   * geloescht worden; die jetzigen hat Gemini erzeugt. Eine Zahl steht
+   * hier nicht mehr -- die letzte ist ueber zwei Wochen stehen
+   * geblieben, nachdem sich der Ordner geaendert hatte.
+   */
+  { icon: <Layers size={20} />,     titel: 'Studio-Hintergründe',   text: 'Showroom-Räume zur Auswahl, vom hellen Studio bis zur dunklen Steinwand. Alle Fotos eines Fahrzeugs bekommen denselben Hintergrund.' },
   { icon: <Sparkles size={20} />,   titel: 'Beschreibung und Titel', text: 'Entstehen aus den erfassten Daten. Du kannst einen eigenen Beispieltitel hinterlegen, an dem sich die Formulierung orientiert.' },
   { icon: <ShieldCheck size={20} />,titel: 'EnVKV-Pflichtangaben',  text: 'Bei Neuwagen, Tageszulassungen und Vorführwagen sind Verbrauch, CO₂-Wert und CO₂-Klasse vorgeschrieben. Die Klasse wird berechnet, der Pflichttext erzeugt.' },
   { icon: <FileDown size={20} />,   titel: 'PDF und Fotopaket',     text: 'Datenblatt zum Aushängen und alle Bilder nummeriert als ZIP — die Reihenfolge bestimmt beim Hochladen das Titelbild.' },
@@ -329,8 +337,18 @@ export default function Startseite() {
             <div className="feature-card">
               <h3>Eigene Showrooms</h3>
               <p>
-                Die Hintergründe sind selbst gerendert, nicht eingekauft oder gefunden.
-                Keine fremden Bildrechte in Ihrem Inserat.
+                {/*
+                  * Hier stand "Die Hintergruende sind selbst gerendert,
+                  * nicht eingekauft oder gefunden." Das stimmte, solange
+                  * die Raeume aus Blender kamen. Seit dem 22.12.2026
+                  * kommen sie von Gemini -- erzeugt, nicht gerendert.
+                  * Gefunden oder eingekauft sind sie weiterhin nicht,
+                  * und genau das ist der Punkt: kein fremdes Foto, kein
+                  * fremdes Logo im Bild.
+                  */}
+                Die Hintergründe sind für 2Fast4Sale erzeugt, nicht eingekauft und
+                nicht aus fremden Inseraten entnommen. Keine fremden Bildrechte in
+                Ihrem Inserat.
               </p>
             </div>
             <div className="feature-card">
