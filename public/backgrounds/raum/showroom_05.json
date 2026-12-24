@@ -2,10 +2,11 @@
   "titel": "Graue Wand mit Lichtkegeln, Holzlamellen und Glas-Sektionaltor",
   "breite": 1344,
   "hoehe": 756,
-  "wandlinie": 0.615,
+  "wandlinie": 0.5067,
   "horizont": 0.5,
   "kameraHoehe": 1.5,
   "brennweite": 50,
   "bodenglanz": 0.26,
-  "decke": 0
+  "decke": 0,
+  "deckeGekuerzt": 0.22
 }
