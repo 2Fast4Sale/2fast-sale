@@ -126,3 +126,32 @@ Guthaben wird einzig in `app/api/vehicles/route.ts:138` geprüft — **nach** al
 11. Migration 027 einspielen
 12. OCR-Logzeilen löschen
 13. `BAUZAUN_SCHLUESSEL` in Vercel löschen — zuletzt, nicht zuerst
+
+---
+
+## 8. Versprechen, die der Code nicht hält
+
+Die Startseite ist weitgehend sauber nachgezogen — die Nebenseiten nicht.
+Die mit **nachgeprüft** markierten habe ich selbst gegengelesen.
+
+| # | Behauptung | Wirklichkeit | Beleg |
+|---|---|---|---|
+| 51 | „Für die Ausstattungserkennung gehen bis zu **drei** Fotos an den KI-Anbieter." | `const HOECHSTENS = 8;` — es sind acht. Die eigene Datenschutzerklärung sagt richtig „bis zu acht". Die Startseite widerspricht dem eigenen Rechtstext. **nachgeprüft** | `app/page.tsx:156` gegen `detect-equipment/route.ts:47` |
+| 52 | „**7 Tage kostenlos** · keine Kreditkarte nötig" | `trial_period_days: 1` und `payment_method_types: ['card']`. Ein Tag, Karte Pflicht. **nachgeprüft** | `auth/register/page.tsx:155` gegen `checkout/route.ts:93-96` |
+| 53 | Login-Seite: „Direkt auf mobile.de & AutoScout24" | `MOBILEDE_TRANSFER`/`AS24_TRANSFER` sind `false`, `zugangWaehlen()` gibt `null`. Die Login-Seite ist über den Bauzaun hinweg offen, wird also gelesen. | `auth/login/page.tsx:105` gegen `lib/portalZugang.ts:256-259` |
+| 54 | `/backgrounds/HERKUNFT.md` wird öffentlich ausgeliefert und behauptet „Die Bilder unter `raum/` sind **eigene Renders** … aus `tools/raum_render.py` (Blender)" | Die Blender-Räume sind am 22.12.2026 gelöscht, die heutigen sechs kommen von Gemini. Die Datei nennt zusätzlich eine ambientCG-Lizenz, die auf keine heutige Datei zutrifft. **nachgeprüft** | `public/backgrounds/HERKUNFT.md:3-8` gegen `raum/LIESMICH.md:3-12` |
+| 55 | „in einen **selbst gerenderten** Showroom gesetzt" | dieselbe Sache; auf der Startseite korrigiert, auf der Feature-Seite nicht | `features/page.tsx:53` |
+| 56 | **Drei Funktionen werden als Paketvorteil verkauft und sind nirgends gesperrt:** Firmen-Wasserzeichen (`localStorage`, keine Planprüfung), Statistiken (149 Zeilen ohne Planabfrage), eigener Showroom (nur Host-Prüfung der URL). Wer dafür auf Paket M wechselt, zahlt für nichts. **nachgeprüft** | `pricing:75,681-683`, `abo:60,75`, `page.tsx:116,118` gegen `step2:330`, `analytics/page.tsx`, `verarbeiten:43-52` |
+| 57 | „Fotos je Inserat gesamt: 20 / 20 / 30 / 45 / 60" | `const FOTO_OBERGRENZE = 60;`, in `:417` ohne Fallunterscheidung. Alle bekommen 60. **nachgeprüft** | `pricing:673` gegen `step2:37,417` |
+| 58 | „Schlechte Fotos werden gemeldet" / „Misslungene Freistellungen werden gemeldet" / „Kein Fahrzeug auf dem Foto: keine Bearbeitung" | `fahrzeugKastenFinden()` und `freistellGuete()` liegen im `else if (vorab)`-Zweig — nur im Rückfall ohne Gemini. Im laufenden Maskenweg prüft niemand. | `page.tsx:355`, `features:78-79` gegen `verarbeiten:633-635,657,666` |
+| 59 | „Alle Bilder sind unbearbeitete Ergebnisse aus der Anwendung." | Es gibt keine Bilder. `public/beispiele/` existiert nicht; der Satz steht außerhalb der Leer-Verzweigung und wird trotzdem gerendert. | `beispiele/page.tsx:104` |
+| 60 | „133 Ausstattungsmerkmale, gegen beide Portale geprüft" | 134 gezählt. Und 96 gehen an beide, 1 nur AS24, 11 nur mobile.de, **25 an keines**. | `ueber-uns:83` gegen `lib/ausstattungPortale.ts:13-18` |
+| 61 | „in 2 Minuten" / „auf 2 Minuten reduziert" / „Zwei Stunden pro Fahrzeug" | Keine dieser Zahlen ist gemessen. Gemessen ist: 17–33 s je Foto, bei 15 Studio-Bildern allein 4 bis 8 Minuten. `step3:38-41` hält selbst fest: „Keine Dauer wird versprochen." | `login:99`, `ueber-uns:73,76` gegen `components/Features.tsx:28-29` |
+| 62 | Kontaktseite bewirbt „Enterprise-Lösung … White-Label, API-Zugang, dedizierter Support" und „Enterprise: < 4 Stunden" | Es gibt drei Pakete, kein Enterprise. `pricing:28-31` schreibt selbst: „nichts davon existiert". | `kontakt/page.tsx:76,95-97` gegen `lib/preismodell.ts:242-246` |
+| 63 | „9 Features, komplett automatisiert" | Das `FEATURES`-Array hat sechs Einträge, zwei Punkte davon „in Vorbereitung". | `features/page.tsx:183` gegen `:34-138` |
+| 64 | „Meist gewählt" / „Beliebt" auf der Dashboard-Preisseite | Null Kunden. Auf der Startseite ist genau dieses Abzeichen schon entfernt (`page.tsx:127` setzt `beliebt: false`) — im Dashboard steht es wieder. | `pricing:78`, `abo:68` |
+| 65 | Über-uns: „2fast4sale ist noch nicht gestartet … Start geplant für Oktober 2026" | Oktober ist vorbei, der Verkauf ist scharf. Dieselbe Seite wechselt zwischen „Wir bauen Tools" und „Ich baue es allein". | `ueber-uns:53-54,81,83,97,111` |
+
+**Was sauber ist, und das ist belegt:** Keine erfundenen Erfahrungsberichte, keine erfundenen Händlernamen, keine fremden Kundenlogos. Die früheren „34k+ Inserate" und „98 % Zufriedenheit" sind nachweislich entfernt. Kein Fremdbild auf irgendeiner öffentlichen Seite — der alte Fall mit dem Bild vom mobile.de-CDN ist bereinigt. 182 Marken und 2.664 Modelle stimmen, nachgezählt. Alle Preise auf allen Seiten stimmen mit `lib/preismodell.ts` überein.
+
+**Offen und nirgends dokumentiert:** Für `showroom_01` bis `showroom_06` steht in keinem Commit und keiner Datei, mit welchem Werkzeug und auf welcher Grundlage sie entstanden sind. `HERKUNFT.md` beschreibt noch die gelöschten Blender-Räume. Auf eine Lizenzfrage von außen gibt es damit keine Antwort im Projekt.
